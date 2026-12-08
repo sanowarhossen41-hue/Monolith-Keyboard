@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.yeamin.jolpai.voice"
+    namespace = "com.monolith.keyboard.voice"
     compileSdk = 37
     defaultConfig { minSdk = 26 }
     compileOptions {

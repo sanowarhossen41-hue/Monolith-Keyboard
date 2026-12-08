@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.yeamin.jolpai.clipboard"
+    namespace = "com.monolith.keyboard.clipboard"
     compileSdk = 37
     defaultConfig { minSdk = 26 }
     compileOptions {

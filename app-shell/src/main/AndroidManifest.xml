@@ -2,12 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- In-app updates: Jolpai downloads its own new version from GitHub Releases and hands it to
+    <!-- In-app updates: Monolith downloads its own new version from GitHub Releases and hands it to
          Android's installer, which asks the user to confirm. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
-        android:name=".JolpaiApplication"
+        android:name=".MonolithApplication"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"
         android:allowBackup="true"
@@ -17,7 +17,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Jolpai">
+        android:theme="@style/Theme.Monolith">
         <activity
             android:name=".MainActivity"
             android:exported="true"

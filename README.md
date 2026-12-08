@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/banner.png" alt="Jolpai Keyboard (জলপাই কিবোর্ড): free AI-powered Bangla keyboard for Android with a clean design, Avro phonetic, National (Jatiya) and Probhat layouts" width="100%">
+<img src="docs/images/banner.png" alt="Monolith Keyboard (মনোলিথ কিবোর্ড): free AI-powered Bangla keyboard for Android with a clean design, Avro phonetic, National (Jatiya) and Probhat layouts" width="100%">
 
-# Jolpai Keyboard (জলপাই কিবোর্ড): AI-Powered Bangla Keyboard for Android
+# Monolith Keyboard (মনোলিথ কিবোর্ড): AI-Powered Bangla Keyboard for Android
 
 **A free, open-source, AI-powered Bangla (Bengali) keyboard for Android with a clean, modern design: Avro phonetic typing,
 the National (জাতীয়) and প্রভাত (Probhat) layouts, English QWERTY, on-device AI predictions, an offline spelling and grammar
@@ -23,15 +23,15 @@ and nothing you type leaves your phone.**
 [![Last commit](https://img.shields.io/github/last-commit/sanowarhossen41-hue/Monolith-Keyboard?color=4E6120)](https://github.com/sanowarhossen41-hue/Monolith-Keyboard/commits/main)
 [![Made in Bangladesh](https://img.shields.io/badge/Made%20in-Bangladesh-006A4E)](#)
 
-**[🌐 Website](https://sanowarhossen41-hue.github.io/Monolith-Keyboard/)** · [What's new](#-whats-new-in-0101) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-জলপাই-কিবোর্ড)
+**[🌐 Website](https://sanowarhossen41-hue.github.io/Monolith-Keyboard/)** · [What's new](#-whats-new-in-0101) · [Demo](#-see-it-in-action) · [Features](#-features) · [Screenshots](#-screenshots) · [Download](#-download--install) · [Architecture](#-architecture) · [Build](#-build-from-source) · [FAQ](#-faq) · [বাংলা](#-বাংলায়-মনোলিথ-কিবোর্ড)
 
 </div>
 
 ---
 
-## What is Jolpai Keyboard?
+## What is Monolith Keyboard?
 
-**Jolpai Keyboard** (Bangla: **জলপাই কিবোর্ড**, "olive keyboard") is an open-source, AI-powered Bangla keyboard
+**Monolith Keyboard** (Bangla: **মনোলিথ কিবোর্ড**) is an open-source, AI-powered Bangla keyboard
 app (IME) for Android, built for people who write in **Bangla (Bengali) and English**. You can type Bangla **phonetically
 with Avro** (`ami` → আমি), use the fixed **National (জাতীয়)** or **প্রভাত (Probhat)** layout, or switch to **English QWERTY**
 with on-device AI predictions,
@@ -41,8 +41,12 @@ It aims for Gboard-level speed and features while keeping your data on your devi
 **no account, no ads, no analytics, and no cloud.** Suggestions, learning, clipboard history and even
 English↔Bangla translation run **offline**.
 
-> **Also known as:** Jolpai Bangla Keyboard · Jalpai Keyboard · জলপাই বাংলা কিবোর্ড · Jolpai Avro Keyboard
-> (package `com.yeamin.jolpai`; the project was first called *Lipi Keyboard*, package `com.yeamin.lipi` up to v0.8.0).
+> **Also known as:** Monolith Bangla Keyboard · মনোলিথ বাংলা কিবোর্ড · Monolith Avro Keyboard
+> (package `com.monolith.keyboard`).
+>
+> **Credits:** Monolith Keyboard is based on [Jolpai Keyboard](https://github.com/Yeamin-Talukder/jolpai-keyboard)
+> by [Md Yeamin Talukder](https://github.com/Yeamin-Talukder), reworked with new features, bug fixes and a new look.
+> The original project stays credited here and in the app's About screen.
 
 ## 🆕 What's new in 0.13.3
 
@@ -50,7 +54,7 @@ English↔Bangla translation run **offline**.
 
 In 0.13.2:
 
-- ⌨️ **Choose keyboard works on vivo and similar phones**: where the system blocks the keyboard chooser (seen on OriginOS), Jolpai opens the keyboard settings instead.
+- ⌨️ **Choose keyboard works on vivo and similar phones**: where the system blocks the keyboard chooser (seen on OriginOS), Monolith opens the keyboard settings instead.
 - 🛡️ **Every settings button opens something** on phones that leave out a system page (install permission, keyboard settings, microphone permission).
 
 In 0.13.1:
@@ -58,7 +62,7 @@ In 0.13.1:
 - 📐 **No more empty band under the keyboard** on Android 14 and older phones (seen on Xiaomi HyperOS): the keys sit right on the system bar, and that bar now takes the keyboard's colour.
 - 📱 **Landscape:** the keys, the floating keyboard and the voice pill stay clear of the camera cutout and a side navigation bar.
 
-Earlier, in 0.13.0: a **new logo** (an olive as the lit key and a leaf) and a **launch animation** on Android 12+. In 0.12.0: **hold Enter for emoji**, **hold Enter and slide to select**, trackpad ticks on every cursor step, and emoji/clipboard above the keyboard or in place of the keys. In 0.11.0: **on-device AI for English** (next word from your sentence, smarter autocorrect, emoji by meaning), **Bangla next words** from the first word, learned phrases, the **প্রভাত** layout and clean vowel-sign keys. In 0.10.x: update right inside the app (About → **Update**, checked before it installs). In 0.9.0: the new app ID **`com.yeamin.jolpai`** (coming from 0.7.0 or 0.8.0, [move your data once](#-download--install)).
+Earlier, in 0.13.0: a **new logo** (an olive as the lit key and a leaf) and a **launch animation** on Android 12+. In 0.12.0: **hold Enter for emoji**, **hold Enter and slide to select**, trackpad ticks on every cursor step, and emoji/clipboard above the keyboard or in place of the keys. In 0.11.0: **on-device AI for English** (next word from your sentence, smarter autocorrect, emoji by meaning), **Bangla next words** from the first word, learned phrases, the **প্রভাত** layout and clean vowel-sign keys. In 0.10.x: update right inside the app (About → **Update**, checked before it installs). In 0.9.0: the new app ID **`com.monolith.keyboard`** (coming from 0.7.0 or 0.8.0, [move your data once](#-download--install)).
 
 [Full release notes](docs/release-notes/v0.13.3.md) · [All releases](https://github.com/sanowarhossen41-hue/Monolith-Keyboard/releases)
 
@@ -130,24 +134,24 @@ Earlier, in 0.13.0: a **new logo** (an olive as the lit key and a leaf) and a **
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="docs/images/demo/demo-english.webp" width="240" alt="Jolpai Keyboard English typing on Android: word suggestions, next-word prediction and auto-capitals"><br><b>English typing</b></td>
-<td align="center" width="33%"><img src="docs/images/demo/demo-avro.webp" width="240" alt="Avro phonetic Bangla typing in Jolpai Keyboard: ami becomes আমি with dictionary candidates"><br><b>অভ্র phonetic</b></td>
-<td align="center" width="33%"><img src="docs/images/demo/demo-national.webp" width="240" alt="National (Jatiya) Bangla keyboard layout in Jolpai: every letter one tap away"><br><b>জাতীয় layout</b></td>
+<td align="center" width="33%"><img src="docs/images/demo/demo-english.webp" width="240" alt="Monolith Keyboard English typing on Android: word suggestions, next-word prediction and auto-capitals"><br><b>English typing</b></td>
+<td align="center" width="33%"><img src="docs/images/demo/demo-avro.webp" width="240" alt="Avro phonetic Bangla typing in Monolith Keyboard: ami becomes আমি with dictionary candidates"><br><b>অভ্র phonetic</b></td>
+<td align="center" width="33%"><img src="docs/images/demo/demo-national.webp" width="240" alt="National (Jatiya) Bangla keyboard layout in Monolith: every letter one tap away"><br><b>জাতীয় layout</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/images/demo/demo-spell-check.webp" width="240" alt="Offline spelling and grammar check for Bangla and English in Jolpai Keyboard"><br><b>Spelling &amp; grammar check</b></td>
-<td align="center"><img src="docs/images/demo/demo-translator.webp" width="240" alt="Offline English to Bangla translator inside the Jolpai keyboard"><br><b>Offline translator</b></td>
-<td align="center"><img src="docs/images/demo/demo-voice.webp" width="240" alt="Bangla and English voice typing with spoken punctuation in Jolpai Keyboard"><br><b>Voice typing</b></td>
+<td align="center"><img src="docs/images/demo/demo-spell-check.webp" width="240" alt="Offline spelling and grammar check for Bangla and English in Monolith Keyboard"><br><b>Spelling &amp; grammar check</b></td>
+<td align="center"><img src="docs/images/demo/demo-translator.webp" width="240" alt="Offline English to Bangla translator inside the Monolith keyboard"><br><b>Offline translator</b></td>
+<td align="center"><img src="docs/images/demo/demo-voice.webp" width="240" alt="Bangla and English voice typing with spoken punctuation in Monolith Keyboard"><br><b>Voice typing</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/images/demo/demo-autocorrect.webp" width="240" alt="Smart autocorrect in Jolpai Keyboard fixes typos on space, backspace undoes it"><br><b>Smart autocorrect</b></td>
-<td align="center"><img src="docs/images/demo/demo-predictive-touch.webp" width="240" alt="Predictive touch: likely next letters get a bigger tap target in Jolpai Keyboard"><br><b>Predictive touch</b></td>
-<td align="center"><img src="docs/images/demo/demo-language-switch.webp" width="240" alt="One-tap switch between English, Avro Bangla and National Bangla in Jolpai Keyboard"><br><b>One-tap language switch</b></td>
+<td align="center"><img src="docs/images/demo/demo-autocorrect.webp" width="240" alt="Smart autocorrect in Monolith Keyboard fixes typos on space, backspace undoes it"><br><b>Smart autocorrect</b></td>
+<td align="center"><img src="docs/images/demo/demo-predictive-touch.webp" width="240" alt="Predictive touch: likely next letters get a bigger tap target in Monolith Keyboard"><br><b>Predictive touch</b></td>
+<td align="center"><img src="docs/images/demo/demo-language-switch.webp" width="240" alt="One-tap switch between English, Avro Bangla and National Bangla in Monolith Keyboard"><br><b>One-tap language switch</b></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/images/demo/demo-emoji.webp" width="240" alt="Emoji search in English and Bangla with skin tones in Jolpai Keyboard"><br><b>Emoji search (EN + বাংলা)</b></td>
-<td align="center"><img src="docs/images/demo/demo-clipboard.webp" width="240" alt="Clipboard history with codes, links and notes in Jolpai Keyboard"><br><b>Clipboard</b></td>
-<td align="center"><img src="docs/images/demo/demo-gestures.webp" width="240" alt="Gestures in Jolpai Keyboard: slide on the space bar to move the cursor"><br><b>Gestures</b></td>
+<td align="center"><img src="docs/images/demo/demo-emoji.webp" width="240" alt="Emoji search in English and Bangla with skin tones in Monolith Keyboard"><br><b>Emoji search (EN + বাংলা)</b></td>
+<td align="center"><img src="docs/images/demo/demo-clipboard.webp" width="240" alt="Clipboard history with codes, links and notes in Monolith Keyboard"><br><b>Clipboard</b></td>
+<td align="center"><img src="docs/images/demo/demo-gestures.webp" width="240" alt="Gestures in Monolith Keyboard: slide on the space bar to move the cursor"><br><b>Gestures</b></td>
 </tr>
 </table>
 
@@ -161,28 +165,28 @@ Earlier, in 0.13.0: a **new logo** (an olive as the lit key and a leaf) and a **
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-english.webp" width="200" alt="Jolpai Keyboard on Android: English typing with auto-capitals, word suggestions and an emoji suggestion"><br><sub><b>English</b> with suggestions</sub></td>
-<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-national.webp" width="200" alt="Jolpai Keyboard National (Jatiya) Bangla layout on Android typing জলপাই কিবোর্ড"><br><sub><b>জাতীয়</b> (National) layout</sub></td>
-<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-check.webp" width="200" alt="Jolpai Keyboard spelling check card: takl corrected to talk, with tail and tall as other choices"><br><sub><b>✓ Check</b>: takl → talk · tail · tall</sub></td>
-<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-translate.webp" width="200" alt="Jolpai Keyboard offline translator: good morning, how are you translated to শুভ সকাল, তুমি কেমন আছো"><br><sub><b>Offline translator</b> EN → বাংলা</sub></td>
+<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-english.webp" width="200" alt="Monolith Keyboard on Android: English typing with auto-capitals, word suggestions and an emoji suggestion"><br><sub><b>English</b> with suggestions</sub></td>
+<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-national.webp" width="200" alt="Monolith Keyboard National (Jatiya) Bangla layout on Android typing মনোলিথ কিবোর্ড"><br><sub><b>জাতীয়</b> (National) layout</sub></td>
+<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-check.webp" width="200" alt="Monolith Keyboard spelling check card: takl corrected to talk, with tail and tall as other choices"><br><sub><b>✓ Check</b>: takl → talk · tail · tall</sub></td>
+<td align="center" width="25%"><img src="docs/images/screenshots/screenshot-translate.webp" width="200" alt="Monolith Keyboard offline translator: good morning, how are you translated to শুভ সকাল, তুমি কেমন আছো"><br><sub><b>Offline translator</b> EN → বাংলা</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/images/screenshots/screenshot-emoji.webp" width="200" alt="Jolpai Keyboard emoji panel with search in English and Bangla"><br><sub><b>Emoji</b>, search in EN + বাংলা</sub></td>
-<td align="center"><img src="docs/images/screenshots/screenshot-home.webp" width="200" alt="Jolpai Keyboard app home screen with setup card and test field"><br><sub><b>App home</b> and test field</sub></td>
-<td align="center"><img src="docs/images/screenshots/screenshot-themes.webp" width="200" alt="Jolpai Keyboard themes screen with live keyboard preview in the Olive night theme"><br><sub><b>Themes</b> with live preview</sub></td>
-<td align="center"><img src="docs/images/screenshots/screenshot-about.webp" width="200" alt="Jolpai Keyboard About page with in-app update check, what's new, report a problem and share"><br><sub><b>About</b>: in-app updates</sub></td>
+<td align="center"><img src="docs/images/screenshots/screenshot-emoji.webp" width="200" alt="Monolith Keyboard emoji panel with search in English and Bangla"><br><sub><b>Emoji</b>, search in EN + বাংলা</sub></td>
+<td align="center"><img src="docs/images/screenshots/screenshot-home.webp" width="200" alt="Monolith Keyboard app home screen with setup card and test field"><br><sub><b>App home</b> and test field</sub></td>
+<td align="center"><img src="docs/images/screenshots/screenshot-themes.webp" width="200" alt="Monolith Keyboard themes screen with live keyboard preview in the Olive night theme"><br><sub><b>Themes</b> with live preview</sub></td>
+<td align="center"><img src="docs/images/screenshots/screenshot-about.webp" width="200" alt="Monolith Keyboard About page with in-app update check, what's new, report a problem and share"><br><sub><b>About</b>: in-app updates</sub></td>
 </tr>
 </table>
 
-*Real screenshots from Jolpai 0.10.1 on a Pixel 7 Pro (Android 17), Olive night theme.*
+*Real screenshots from Monolith 0.10.1 on a Pixel 7 Pro (Android 17), Olive night theme.*
 
 ### Layouts and themes
 
-<img src="docs/images/layouts.png" alt="Jolpai Keyboard layouts: English QWERTY, Avro phonetic Bangla and National (Jatiya) Bangla keyboard on Android" width="100%">
+<img src="docs/images/layouts.png" alt="Monolith Keyboard layouts: English QWERTY, Avro phonetic Bangla and National (Jatiya) Bangla keyboard on Android" width="100%">
 
 *English QWERTY · Avro phonetic (ami → আমি) · National (জাতীয়) layout, shown in the Olive night theme*
 
-<img src="docs/images/themes.png" alt="Jolpai Keyboard themes: Material You, light pastel themes and soft dark themes for the Android Bangla keyboard" width="100%">
+<img src="docs/images/themes.png" alt="Monolith Keyboard themes: Material You, light pastel themes and soft dark themes for the Android Bangla keyboard" width="100%">
 
 *20 of the 64 built-in themes. Material You follows your wallpaper colours.*
 
@@ -198,7 +202,7 @@ Earlier, in 0.13.0: a **new logo** (an olive as the lit key and a leaf) and a **
 Most phones need the **`arm64-v8a`** file; older 32-bit phones need `armeabi-v7a`. Android 8.0 or newer.
 Or [build it from source](#-build-from-source) (about 5 minutes with Android Studio).
 
-> **Coming from 0.7.0 or 0.8.0?** From 0.9.0 the app ID is `com.yeamin.jolpai` (it was
+> **Coming from 0.7.0 or 0.8.0?** From 0.9.0 the app ID is `com.monolith.keyboard` (it was
 > `com.yeamin.lipi`), so Android installs it as a new app instead of an update. To keep your words,
 > settings and themes: in the old app open **Backup & restore → Save backup**, install the latest version,
 > restore the file there, then uninstall the old one. Later versions update it normally, right inside the app.
@@ -209,21 +213,21 @@ and keeps your words and settings. The next release adds **About → Check for u
 GitHub for a newer version only when you tap it.
 
 **Turn it on after installing:**
-1. Open **Jolpai Keyboard**.
-2. Step 1: switch on **Jolpai Keyboard** in Android's keyboard list. Android warns that keyboards can see what you type; Jolpai keeps everything on your phone.
-3. Step 2: choose **Jolpai Keyboard** as your current keyboard.
+1. Open **Monolith Keyboard**.
+2. Step 1: switch on **Monolith Keyboard** in Android's keyboard list. Android warns that keyboards can see what you type; Monolith keeps everything on your phone.
+3. Step 2: choose **Monolith Keyboard** as your current keyboard.
 4. Try it in the app's test fields (text, email, password, number, phone, multi-line).
 
 ## 🏗️ Architecture
 
-Jolpai is a native Android **`InputMethodService`** written in **Kotlin**, split into 11 Gradle modules.
+Monolith is a native Android **`InputMethodService`** written in **Kotlin**, split into 11 Gradle modules.
 The hardest logic (the Bangla engines and suggestions) is **plain Kotlin with no Android dependency**,
 so it is fast to unit-test on a PC.
 
 ```mermaid
 flowchart TD
     APP["app-shell<br/>Settings app (Compose), setup, backup"]
-    UI["keyboard-ui<br/>JolpaiImeService · Canvas key grid · panels"]
+    UI["keyboard-ui<br/>MonolithImeService · Canvas key grid · panels"]
     CORE["keyboard-core<br/>KeyboardController state machine · layouts · EditorSession"]
     BN["bangla-engine (JVM)<br/>Avro phonetic · National composer"]
     SG["suggestion-engine (JVM)<br/>dictionaries · autocorrect · next-word"]
@@ -296,7 +300,7 @@ Full design notes, platform limits and the privacy model: **[docs/ARCHITECTURE.m
 | `media` | GIF search (GIPHY, with your key) and your own stickers |
 | `theme-engine` | Plain Kotlin. Theme model, 64 built-in themes, theme import/export |
 | `keyboard-core` | Keyboard state machine, layouts, field detection, text editing over `InputConnection`, suggestion strip logic, editing commands, calculator, settings |
-| `keyboard-ui` | The keyboard service (`JolpaiImeService`), the Canvas key grid, key popups, suggestion strip, gestures, panels, translation |
+| `keyboard-ui` | The keyboard service (`MonolithImeService`), the Canvas key grid, key popups, suggestion strip, gestures, panels, translation |
 | `app-shell` | The app you open: setup, test fields, settings, personal dictionary, clipboard manager, snippets, themes, backup |
 | `tools/` | Perl scripts that regenerate dictionaries, emoji data and icons from upstream sources |
 
@@ -375,7 +379,7 @@ signed APKs, and publishes them with the notes and checksums.
 <summary><b>Typing, layouts and suggestions</b></summary>
 
 - **Language button (top bar, right):** tap to switch between English, বাংলা (অভ্র), বাংলা (জাতীয়) and বাংলা (প্রভাত). Hold it for Android's keyboard chooser. Choose which layouts are on in the app.
-- **Avro:** type how a word sounds (`ami` → আমি). The underlined word is the best dictionary match; the strip shows the other candidates, with your English spelling last. Tap one to use it, and Jolpai remembers your pick for that spelling. Case matters (`t` ত, `T` ট); reph is `rr` (`korrm` → কর্ম).
+- **Avro:** type how a word sounds (`ami` → আমি). The underlined word is the best dictionary match; the strip shows the other candidates, with your English spelling last. Tap one to use it, and Monolith remembers your pick for that spelling. Case matters (`t` ত, `T` ট); reph is `rr` (`korrm` → কর্ম).
 - **জাতীয়:** Ridmik-style National layout. Hold a key to type the small letter in its corner (ু → উ, ত → ৎ). ্র is ্ then র (or hold র); reph is Shift + ্.
 - **প্রভাত:** Probhat, laid out 12 · 9 · 9 like popular Bangla phone keyboards. The corner shows the shifted letter (য়: য-ফলা, ্: ঁ); hold a key for it. ৃ and ্ sit beside ম (shifted: ৃ and ঁ); ঞ is on জ, ৎ on ত. Off until you turn it on in Languages & layouts.
 - **Suggestions:** the strip shows what you typed, the best suggestion and one more. With Autocorrect on (Suggestions settings; off by default), a highlighted middle suggestion is what space turns your word into; press Backspace right after to undo. Tap your own word to keep it, then "Add to dictionary".
@@ -406,7 +410,7 @@ signed APKs, and publishes them with the notes and checksums.
 <details>
 <summary><b>Clipboard and snippets</b></summary>
 
-- **📋 Clipboard:** your recent copies (text and images), pinned items, folders and snippets. Tap to paste; long-press for more. Only copies made while Jolpai is your keyboard are saved, never from password fields or copies an app marks sensitive.
+- **📋 Clipboard:** your recent copies (text and images), pinned items, folders and snippets. Tap to paste; long-press for more. Only copies made while Monolith is your keyboard are saved, never from password fields or copies an app marks sensitive.
 - **Categories:** copies are sorted automatically into links, emails, codes, phone numbers, addresses and code; tap a category to filter.
 - **Snippets:** save text with a shortcut (e.g. `@addr`), then type the shortcut and press space to insert it. Snippets have categories and ready-made templates.
 
@@ -440,26 +444,26 @@ signed APKs, and publishes them with the notes and checksums.
 ## ❓ FAQ
 
 **What is the best Bangla keyboard for Android?**
-It depends on what you need. Jolpai is a strong choice if you want everything in one free app: Avro
+It depends on what you need. Monolith is a strong choice if you want everything in one free app: Avro
 phonetic typing, the National (জাতীয়) and প্রভাত layouts, on-device AI predictions, an offline Bangla and
 English spelling check, offline translation and 64 themes, with no ads and no tracking. It is open
 source, so anyone can check what it does with your typing.
 
 **Is there an AI-powered Bangla keyboard?**
-Yes. Jolpai runs a small neural model on your phone: it reads your sentence to suggest the next word,
+Yes. Monolith runs a small neural model on your phone: it reads your sentence to suggest the next word,
 rank suggestions and fix typos, and picks emoji by meaning. Bangla next words come from a list counted
 from 91 million words of open Bangla text, plus what you type. Nothing is sent to a server.
 
 **Which Bangla keyboard has the best design?**
-Jolpai is built for a clean, modern look: centred Bangla vowel signs without dotted circles, Material You
+Monolith is built for a clean, modern look: centred Bangla vowel signs without dotted circles, Material You
 colours, 64 themes (light, dark, gradients and your own photo), rounded keys, key fonts and smooth
 animations. See the [screenshots](#-screenshots) and the [live demo](https://sanowarhossen41-hue.github.io/Monolith-Keyboard/).
 
-**How do I type Bangla on Android with Jolpai Keyboard?**
-Install Jolpai, turn it on in the app's two setup steps, then tap the 🌐 language button to choose
+**How do I type Bangla on Android with Monolith Keyboard?**
+Install Monolith, turn it on in the app's two setup steps, then tap the 🌐 language button to choose
 বাংলা (অভ্র) for phonetic typing (`ami` → আমি) or বাংলা (জাতীয়) for the National layout, or বাংলা (প্রভাত) for Probhat (turn it on in Languages & layouts first).
 
-**Does Jolpai Keyboard support Avro phonetic typing?**
+**Does Monolith Keyboard support Avro phonetic typing?**
 Yes. It has a built-in Avro phonetic engine using the open Avro rule table from OpenBangla, with
 dictionary candidates and learning of your choices. It works fully offline.
 
@@ -467,12 +471,12 @@ dictionary candidates and learning of your choices. It works fully offline.
 Yes, the Bangladesh National layout is built in, arranged like Ridmik Keyboard. The Probhat (প্রভাত)
 layout is built in too (turn it on in Languages & layouts). The Bijoy layout is not included.
 
-**Is Jolpai Keyboard safe? Does it collect what I type?**
+**Is Monolith Keyboard safe? Does it collect what I type?**
 No. It has no account, analytics, ads or crash-reporting SDK, and stores learned words and clipboard
 history only on your phone, in an encrypted database. Password and incognito fields are never learned.
 The code is open source, so you can check this yourself.
 
-**Does Jolpai Keyboard work offline?**
+**Does Monolith Keyboard work offline?**
 Yes. Typing, suggestions, Avro, the spelling and grammar check, the clipboard and themes need no
 internet. Translation works offline after a one-time pack download. Only GIF search needs the internet
 (and checking for updates, when you tap it).
@@ -492,13 +496,13 @@ Android 8.0 (Oreo, API 26) and newer. Material You colours need Android 12 or ne
 Yes. It is free and open source under the Apache License 2.0, with no ads and no in-app purchases.
 
 **How is it different from Gboard or Ridmik Keyboard?**
-Jolpai combines Avro phonetic, the National layout and English in one open-source keyboard that keeps
+Monolith combines Avro phonetic, the National layout and English in one open-source keyboard that keeps
 everything on your device, with an offline Bangla and English writing check, offline translation, a
 full clipboard manager and 64 themes.
 
-## 🇧🇩 বাংলায়: জলপাই কিবোর্ড
+## 🇧🇩 বাংলায়: মনোলিথ কিবোর্ড
 
-**জলপাই কিবোর্ড** অ্যান্ড্রয়েডের জন্য একটি ফ্রি, ওপেন-সোর্স ও এআই-চালিত **বাংলা কিবোর্ড**।
+**মনোলিথ কিবোর্ড** অ্যান্ড্রয়েডের জন্য একটি ফ্রি, ওপেন-সোর্স ও এআই-চালিত **বাংলা কিবোর্ড**।
 এতে আছে **অভ্র ফোনেটিক** (`ami` → আমি), **জাতীয় কিবোর্ড লেআউট**, ইংরেজি QWERTY, স্মার্ট সাজেশন,
 **অফলাইন বানান ও ব্যাকরণ চেক**, **অফলাইন ইংরেজি↔বাংলা অনুবাদ**, ভয়েস টাইপিং, ক্লিপবোর্ড ম্যানেজার এবং ৬৪টি থিম।
 
@@ -513,7 +517,7 @@ full clipboard manager and 64 themes.
 
 Bug reports, Bangla word-list fixes, new themes and pull requests are welcome.
 Please open an [issue](https://github.com/sanowarhossen41-hue/Monolith-Keyboard/issues) first for larger changes.
-If Jolpai is useful to you, **⭐ star the repo** so more Bangla users can find it.
+If Monolith is useful to you, **⭐ star the repo** so more Bangla users can find it.
 
 ## 📚 Documents
 - [Architecture](docs/ARCHITECTURE.md): modules, typing pipeline, Bangla engines, privacy model, Android limits
@@ -540,12 +544,12 @@ MPL, CC BY-SA and OFL apply to those files only; the rest of the app is not affe
 ## 📄 License
 Copyright 2026 Md Yeamin Talukder
 
-Jolpai Keyboard is licensed under the [Apache License, Version 2.0](LICENSE). The third-party data
+Monolith Keyboard is licensed under the [Apache License, Version 2.0](LICENSE). The third-party data
 files listed above keep their own licences (MPL-2.0, MIT, Apache-2.0, Unicode License V3), as stated
 in the NOTICE file in each folder.
 
 <div align="center">
-<img src="docs/images/icon-512.png" alt="Jolpai Keyboard app icon: a keyboard with an olive key and a leaf" width="72">
+<img src="docs/images/icon-512.png" alt="Monolith Keyboard app icon: a keyboard with an olive key and a leaf" width="72">
 <br>
-<sub><b>Jolpai Keyboard</b> · জলপাই কিবোর্ড · open-source Bangla keyboard for Android · Made in Bangladesh 🇧🇩</sub>
+<sub><b>Monolith Keyboard</b> · মনোলিথ কিবোর্ড · open-source Bangla keyboard for Android · Made in Bangladesh 🇧🇩</sub>
 </div>

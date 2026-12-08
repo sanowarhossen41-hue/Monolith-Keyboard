@@ -17,7 +17,7 @@ kotlin {
 }
 
 application {
-    mainClass.set("com.yeamin.jolpai.lmtrainer.MainKt")
+    mainClass.set("com.monolith.keyboard.lmtrainer.MainKt")
     applicationDefaultJvmArgs = listOf("-Xmx6g", "-XX:+UseParallelGC")
 }
 

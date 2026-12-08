@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.yeamin.jolpai.media"
+    namespace = "com.monolith.keyboard.media"
     compileSdk = 37
     defaultConfig { minSdk = 26 }
     compileOptions {

@@ -12,8 +12,8 @@ Built from:
   are listed in en-CONTRIBUTORS.txt, release language-files-2026-10-22-open-words of
   https://github.com/itsdestin/swipe-keyboard.
 
-Jolpai uses the file unchanged. It reads it with its own Kotlin code (no machine-learning
-library) and blends its predictions with Jolpai's own word list and the user's typing history.
+Monolith uses the file unchanged. It reads it with its own Kotlin code (no machine-learning
+library) and blends its predictions with Monolith's own word list and the user's typing history.
 The upstream notice follows (NOTICE.md).
 
 ----- NOTICE.md -----

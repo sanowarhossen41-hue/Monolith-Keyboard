@@ -7,14 +7,14 @@
     <application>
         <!-- Shows only the system microphone dialog for voice typing; no page of its own. -->
         <activity
-            android:name="com.yeamin.jolpai.ui.MicPermissionActivity"
+            android:name="com.monolith.keyboard.ui.MicPermissionActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <service
-            android:name="com.yeamin.jolpai.ui.JolpaiImeService"
+            android:name="com.monolith.keyboard.ui.MonolithImeService"
             android:directBootAware="false"
             android:exported="true"
             android:label="@string/ime_name"

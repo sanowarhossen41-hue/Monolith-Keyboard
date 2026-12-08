@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Jolpai Keyboard</title>
-<meta name="description" content="Downloads Jolpai Keyboard for Android: the newest version, or pick a version and phone type.">
+<title>Download Monolith Keyboard</title>
+<meta name="description" content="Downloads Monolith Keyboard for Android: the newest version, or pick a version and phone type.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12170e">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
@@ -41,7 +41,7 @@
 <main id="m">
   <div class="head">
     <img src="../images/logo.svg" alt="" width="64" height="64">
-    <h1 id="title">Downloading Jolpai Keyboard…</h1>
+    <h1 id="title">Downloading Monolith Keyboard…</h1>
     <p id="sub">Your download is starting.</p>
     <div class="spin" aria-hidden="true"></div>
   </div>
@@ -61,7 +61,7 @@
       <button type="button" role="radio" data-abi="x86"><b>Old Intel</b><small>x86</small></button>
     </div>
   </section>
-  <span class="note">When it has downloaded, open the file and tap Install. If Android asks, allow installs from your browser. Free, no ads, no tracking. <a href="../">About Jolpai</a></span>
+  <span class="note">When it has downloaded, open the file and tap Install. If Android asks, allow installs from your browser. Free, no ads, no tracking. <a href="../">About Monolith</a></span>
 </main>
 <script>
 (() => {
@@ -74,13 +74,13 @@
   const REPO = 'sanowarhossen41-hue/Monolith-Keyboard';
   const ABIS = { 'arm64-v8a': 'most phones (64-bit)', 'armeabi-v7a': 'older phones (32-bit)', 'x86_64': 'Intel devices and emulators (64-bit)', 'x86': 'old Intel devices (32-bit)' };
   const SHORT = { 'arm64-v8a': '64-bit', 'armeabi-v7a': '32-bit', 'x86_64': 'x86_64', 'x86': 'x86' };
-  const asset = (v, abi) => `https://github.com/${REPO}/releases/download/v${v}/jolpai-keyboard-${v}-${abi}.apk`;
+  const asset = (v, abi) => `https://github.com/${REPO}/releases/download/v${v}/monolith-keyboard-${v}-${abi}.apk`;
   const q = new URLSearchParams(location.search);
   let abi = ABIS[q.get('abi')] ? q.get('abi') : 'arm64-v8a';
   const wanted = /^\d+\.\d+\.\d+$/.test(q.get('v') || '') ? q.get('v') : null;
   const android = /Android/i.test(navigator.userAgent);
   const $ = id => document.getElementById(id);
-  // From 0.9.0 the files are named jolpai-keyboard-<version>-<type>.apk, so a link can be built without asking GitHub.
+  // From 0.9.0 the files are named monolith-keyboard-<version>-<type>.apk, so a link can be built without asking GitHub.
   const named = v => { const [a, b] = v.split('.').map(Number); return a > 0 || b >= 9; };
   let releases = []; // [{ v, apks: { abi: url } }], newest first
 
@@ -103,10 +103,10 @@
   function start(v) {
     show(v);
     if (android) {
-      $('sub').textContent = `Jolpai ${v} for ${ABIS[abi]} is downloading. If nothing happens, tap the button.`;
+      $('sub').textContent = `Monolith ${v} for ${ABIS[abi]} is downloading. If nothing happens, tap the button.`;
       location.href = $('dl').href;
     } else {
-      $('title').textContent = 'Jolpai Keyboard for Android';
+      $('title').textContent = 'Monolith Keyboard for Android';
       $('sub').textContent = `This page downloads the Android app (${v}, ${ABIS[abi]}). Open it on your phone, or download it here.`;
     }
     setTimeout(() => $('m').classList.add('done'), android ? 2500 : 0);

@@ -1,11 +1,11 @@
-# Jolpai Keyboard — Privacy policy
+# Monolith Keyboard — Privacy policy
 
 Last updated: 2026-11-06
 
-Jolpai is a keyboard. A keyboard can see everything you type, so Jolpai is built to keep that
+Monolith is a keyboard. A keyboard can see everything you type, so Monolith is built to keep that
 on your phone. This page explains exactly what it stores, what it sends, and how to control it.
 
-## What Jolpai stores on your phone
+## What Monolith stores on your phone
 | Data | Why | Where | Your control |
 |---|---|---|---|
 | Words you type and which word usually follows which | Better suggestions and next-word predictions | App database on the phone | Settings → Privacy: turn off "Learn from my typing" or "Clear learned data" |
@@ -24,20 +24,20 @@ or marked sensitive by the app (password managers, banking apps on Android 13+).
 **Encrypted at rest:** the app database (learned words, clipboard text, snippets, dictionary,
 themes) is encrypted with SQLCipher (AES-256), and copied clipboard pictures with AES-GCM. The key
 is kept wrapped by a key in the Android Keystore (the phone's secure hardware where available),
-which no app or person can read out, so copying Jolpai's files off the phone yields nothing
-readable. The key never leaves the phone and is not backed up; uninstalling Jolpai destroys it.
+which no app or person can read out, so copying Monolith's files off the phone yields nothing
+readable. The key never leaves the phone and is not backed up; uninstalling Monolith destroys it.
 
 **One-time codes:** a copied 4–8 digit code (an OTP) is deleted from clipboard history one
 minute after it was copied, unless you pin it.
 
-## What Jolpai sends over the internet
-- **Nothing by default.** Jolpai has no account, no analytics, no crash reporting service and no ads.
+## What Monolith sends over the internet
+- **Nothing by default.** Monolith has no account, no analytics, no crash reporting service and no ads.
 - **GIF search**, only if you add your own GIPHY API key: the words you type into the GIF
   search box are sent to GIPHY to find GIFs, and the GIFs you pick are downloaded. GIPHY's
   privacy policy applies to those requests. Nothing you type in other apps is sent.
 - **Voice typing** uses your phone's speech recognition service (usually Google's). While the
   🎤 panel is listening, your voice goes to that service, which may process it online
-  depending on your phone and language. Jolpai does not record or keep audio.
+  depending on your phone and language. Monolith does not record or keep audio.
 - **Offline translation** (🌐 Translate in the top bar) runs on your phone with Google's ML Kit
   translator: the text you translate never leaves the phone. The Bangla language pack (about
   30 MB) is downloaded from Google once, only when you tap Download (or in Languages & layouts),
@@ -45,7 +45,7 @@ minute after it was copied, unless you pin it.
   diagnostic data about the library itself (app and phone model, Android version, how long
   translation took, a per-install identifier); it does not send the text.
 - **Check for updates** (About screen), only when you tap it: the app asks GitHub's public
-  API for the latest Jolpai release (`api.github.com`). The request carries the app version
+  API for the latest Monolith release (`api.github.com`). The request carries the app version
   in its User-Agent and, like any web request, your IP address; nothing you type is sent.
   **Update**, only when you tap it, downloads the new APK and its checksum file from the
   GitHub release into the app's cache, checks both and the signing key, and hands the APK to
@@ -65,7 +65,7 @@ minute after it was copied, unless you pin it.
   never counted in password or private fields; reset them under Typing stats.
 
 ## Backups
-- Android's automatic cloud backup and phone-to-phone transfer **exclude** Jolpai's database
+- Android's automatic cloud backup and phone-to-phone transfer **exclude** Monolith's database
   (typing history, clipboard, personal dictionary, themes) and its clipboard pictures and stickers.
   Settings may be included. They contain no typed text.
 - "Backup & restore" in the app writes a file **you** choose where to save. It contains settings,
@@ -75,11 +75,11 @@ minute after it was copied, unless you pin it.
 ## Permissions
 - **Microphone:** only for voice typing; asked for in the app with an explanation.
 - **Internet:** only for GIF search with your own key, downloading the offline translation pack, and checking for and downloading updates, each only when you ask.
-- **Install apps** (`REQUEST_INSTALL_PACKAGES`): only to install Jolpai's own update when you tap Update. Android asks you once to allow it for Jolpai, and asks you to confirm every install.
+- **Install apps** (`REQUEST_INSTALL_PACKAGES`): only to install Monolith's own update when you tap Update. Android asks you once to allow it for Monolith, and asks you to confirm every install.
 - **Vibration:** for the key-press vibration strength setting.
 
 ## Deleting everything
-Clear learned data and clipboard history in the app, or uninstall Jolpai: Android deletes all
+Clear learned data and clipboard history in the app, or uninstall Monolith: Android deletes all
 of its data.
 
 ## Contact
