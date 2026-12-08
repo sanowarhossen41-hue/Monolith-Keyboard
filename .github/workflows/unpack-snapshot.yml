@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 jobs:
   unpack:
     runs-on: ubuntu-latest
@@ -27,6 +26,8 @@ jobs:
           done
           cp -a monolith-keyboard/. .
           rm -rf monolith-keyboard monolith-keyboard-v0.13.3-source.zip .github/workflows/unpack-snapshot.yml
+                    # keep the repo's workflow files: the bot token cannot push workflow changes
+                              git checkout -- .github/workflows/ci.yml .github/workflows/release.yml
           git status --short | head -n 50
           echo "files now in tree: $(find . -path ./.git -prune -o -type f -print | wc -l)"
 
