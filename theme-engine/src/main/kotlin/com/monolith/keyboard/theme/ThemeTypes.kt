@@ -50,7 +50,7 @@ object ThemeTypes {
         ),
         ThemeType(
             "Soft dark", ThemeFamily.DARK, "Muted darks with gentle contrast, for low light",
-            listOf(b.OLIVE_NIGHT, b.MISTY_BLUE, b.ARCTIC_NIGHT, b.STORM, b.MOONLIGHT, b.SAGE_NIGHT, b.PERIWINKLE),
+            listOf(b.OLIVE_NIGHT, b.MISTY_BLUE, b.ARCTIC_NIGHT, b.STORM, b.MOONLIGHT, b.SAGE_NIGHT, b.PERIWINKLE, b.IOS_DARK, b.ONE_UI_DARK),
         ),
         ThemeType(
             "Cool dark", ThemeFamily.DARK, "Blue, teal and slate darks with pastel accents",
@@ -58,7 +58,7 @@ object ThemeTypes {
         ),
         ThemeType(
             "Classic dark", ThemeFamily.DARK, "Warm and deep darks",
-            listOf(b.GRAPHITE, b.LILAC_DUSK, b.BERRY, b.DUSK_ROSE, b.DEEP_SEA, b.MIDNIGHT, b.MOCHA, b.EMBER, b.MOSS, b.FROST, b.OCEAN, b.FOREST),
+            listOf(b.GRAPHITE, b.LILAC_DUSK, b.BERRY, b.DUSK_ROSE, b.DEEP_SEA, b.MIDNIGHT, b.MOCHA, b.EMBER, b.MOSS, b.FROST, b.OCEAN, b.FOREST, b.RC_MIDNIGHT),
         ),
         ThemeType(
             "Jewel tones", ThemeFamily.DARK, "Rich, saturated darks",
@@ -68,7 +68,7 @@ object ThemeTypes {
             "Light & pastel", ThemeFamily.LIGHT, "Soft, low-glare light colours",
             listOf(
                 b.CLOUD, b.POLAR, b.PEACH, b.CORAL, b.SKY, b.LAVENDER, b.MINT, b.PISTACHIO, b.MATCHA, b.VANILLA,
-                b.HONEY, b.SAND, b.SAKURA, b.ROSE_GOLD, b.LAGOON, b.SEAFOAM, b.SUNRISE, b.PAPER, b.FJORD,
+                b.HONEY, b.SAND, b.SAKURA, b.ROSE_GOLD, b.LAGOON, b.SEAFOAM, b.SUNRISE, b.PAPER, b.FJORD, b.IOS_LIGHT, b.ONE_UI_LIGHT,
             ),
         ),
         ThemeType(
@@ -77,7 +77,7 @@ object ThemeTypes {
         ),
         ThemeType(
             "Gradient & glass", ThemeFamily.AMBIENT, "Colour gradients, see-through and glowing keys",
-            listOf(b.TWILIGHT, b.COSMIC, b.AURORA, b.SUNSET, b.GLASS, b.NEON),
+            listOf(b.TWILIGHT, b.COSMIC, b.AURORA, b.SUNSET, b.GLASS, b.NEON, b.RC_GLASS),
         ),
         ThemeType(
             "Glow", ThemeFamily.AMBIENT, "Soft lights behind lightly see-through keys",
