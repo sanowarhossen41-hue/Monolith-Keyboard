@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Unpack the snapshot into the repo root
         run: |
@@ -27,6 +29,8 @@ jobs:
           done
           cp -a monolith-keyboard/. .
           rm -rf monolith-keyboard monolith-keyboard-v0.15.0-source.zip .github/workflows/unpack-snapshot.yml
+          # Keep the repo's own workflow files: the bot token cannot push workflow changes.
+          git checkout -- .github/workflows/ci.yml .github/workflows/release.yml
           git status --short | head -n 50
           echo "files now in tree: $(find . -path ./.git -prune -o -type f -print | wc -l)"
 
