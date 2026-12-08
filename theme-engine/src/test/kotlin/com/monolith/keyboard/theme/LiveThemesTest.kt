@@ -18,7 +18,7 @@ class LiveThemesTest {
             assertTrue(t.name, t in BuiltInThemes.all)
             assertEquals(t, BuiltInThemes.byId(t.id))
         }
-        assertEquals(BuiltInThemes.classic.size + newThemes.size, BuiltInThemes.all.size)
+        assertEquals(BuiltInThemes.classic.size + newThemes.size + 6, BuiltInThemes.all.size) // the six aesthetic presets
         BuiltInThemes.coolDark.forEach { assertTrue("${it.name} is dark", it.dark); assertTrue(it.glows.isEmpty()) }
         BuiltInThemes.ambient.forEach {
             assertTrue("${it.name} glows", it.glows.isNotEmpty())
