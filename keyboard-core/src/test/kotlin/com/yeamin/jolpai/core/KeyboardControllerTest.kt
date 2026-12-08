@@ -273,8 +273,7 @@ class KeyboardControllerTest {
         assertEquals("আছি", editor.composingText)
         // Simulate chat app clearing box & restarting input on Send
         editor.text.clear()
-        editor.selStart = 0
-        editor.selEnd = 0
+        editor.setSelection(0, 0)
         controller.onStartInput(FieldInfo.DEFAULT, restarting = true)
         "kemon".forEach { key(KeyAction.Text(it.toString())) }
         assertEquals("কেমন", editor.composingText)
