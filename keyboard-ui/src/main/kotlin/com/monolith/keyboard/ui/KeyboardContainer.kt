@@ -31,7 +31,9 @@ import com.monolith.keyboard.core.model.KeyAction
 import com.monolith.keyboard.core.gesture.GestureDispatcher
 import com.monolith.keyboard.core.gesture.GestureType
 import com.monolith.keyboard.core.gesture.GestureZone
-import com.monolith.keyboard.core.gesture.SwipeClassifier
+import com.monolith.keyboard.core.gesture.SwipeDirection
+import com.monolith.keyboard.core.gesture.ToolbarSwipe
+import com.monolith.keyboard.core.model.LayoutId
 import com.monolith.keyboard.core.model.Panel
 import com.monolith.keyboard.core.model.ToolbarItem
 import com.monolith.keyboard.core.settings.OneHanded
@@ -81,6 +83,10 @@ class KeyboardContainer(
         val floatY: Float = 0f,
         /** The typeface on the keys. */
         val keyFont: com.monolith.keyboard.core.settings.KeyFont = com.monolith.keyboard.core.settings.KeyFont.SYSTEM,
+        /** A separate font for Bangla letters (null: [keyFont] for both, if it has them). */
+        val banglaKeyFont: com.monolith.keyboard.core.settings.KeyFont? = null,
+        /** Changes when a new custom key font is picked or removed, so the keyboard reloads it. */
+        val customFontVersion: Long = 0,
         /** Keys split into two halves (worked out from the setting and the orientation). */
         val split: Boolean = false,
     )
@@ -110,6 +116,7 @@ class KeyboardContainer(
     private var shownToolbar: List<ToolbarItem>? = null
     private var shownPanel: Panel? = null
     private var shownTranslating = false
+    private var shownNumberPad = false
 
     // ------------------------------------------------------------------ translate card
 
@@ -181,6 +188,18 @@ class KeyboardContainer(
                 Panel.EDITING -> EditingPanel(s.selecting, s.textStyle, panelColors, onAction)
                 else -> servicePanel(s.panel, panelColors, s)
             }
+        }
+    }
+
+    /**
+     * The emoji / GIF search bar with live results, above the toolbar while the keys type a
+     * search (the panel steps aside for the keys). Drawn by the service, like the panels.
+     */
+    private val searchView = ComposeView(context).apply {
+        visibility = View.GONE
+        setContent {
+            val s = uiState.value ?: return@setContent
+            if (s.search == Panel.EMOJI) servicePanel(Panel.EMOJI, panelColors, s)
         }
     }
 
@@ -334,10 +353,10 @@ class KeyboardContainer(
         this.feedback = feedback
         heightScale = options.heightScale
         split = options.split && !options.floating && options.oneHanded == OneHanded.OFF
-        KeyFonts.load(context, options.keyFont).let { fonts ->
-            setKeyFont(fonts)
-            popupView.setKeyFont(fonts)
-        }
+        val english = KeyFonts.load(context, options.keyFont)
+        val bangla = KeyFonts.load(context, com.monolith.keyboard.core.settings.banglaLettersFont(options.keyFont, options.banglaKeyFont))
+        setKeyFont(english, bangla)
+        popupView.setKeyFont(english, bangla)
     }
 
     /** Toolbar + keys: the whole keyboard (the movable card in floating mode). */
@@ -354,6 +373,9 @@ class KeyboardContainer(
     enum class VoiceCommand { START, OPEN_PANEL, MIC, LANGUAGE, CLOSE, BACKSPACE }
 
     private val topBar = FrameLayout(context)
+
+    /** Draws the top-bar swipe's pill (see [SwipeHintView]). */
+    private val swipeHint = SwipeHintView(context, palette)
     private lateinit var toolbarRow: View
     private lateinit var keysHolder: View
     private val columnBackground by lazy { keyboardBackground() }
@@ -384,6 +406,12 @@ class KeyboardContainer(
     private companion object {
         /** Bottom padding last worked out from the system's insets (-1 until known). */
         var lastBottomPadding = -1
+
+        /** A top-bar touch moving less than this is still a tap on a button. */
+        const val SWIPE_SLOP_DP = 12f
+
+        /** The top-bar swipe's pill is full (let go to run it) after at least this far. */
+        const val MIN_ARM_DP = 56f
 
         /** Height of the emoji / clipboard section above the toolbar. */
         const val UPPER_HEIGHT_DP = 236f
@@ -570,6 +598,7 @@ class KeyboardContainer(
         }
         column.addView(swipeable(translateCard) { onAction(KeyAction.EndTranslate) }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         column.addView(swipeable(checkCard) { onAction(KeyAction.EndCheck) }, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        column.addView(searchView, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         column.addView(
             SwipeDownToClose(context) { onAction(KeyAction.ShowPanel(Panel.NONE)) }.apply {
                 addView(upperSection, LayoutParams(LayoutParams.MATCH_PARENT, (UPPER_HEIGHT_DP * density).toInt()))
@@ -581,10 +610,18 @@ class KeyboardContainer(
         topBar.addView(toolbar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         voiceBar.visibility = View.GONE
         topBar.addView(voiceBar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // Shows a top-bar swipe as it happens (the top bar has a fixed height, so this can't stretch it).
+        topBar.addView(swipeHint, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         column.addView(topBar, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, (44 * density).toInt()))
         // The keys stay laid out (invisible) under a panel, so the keyboard keeps its height.
         val keysArea = FrameLayout(context).apply {
             addView(keyboardView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            // Theme press effects: a layer over the keys that redraws only while an effect plays.
+            palette.pressEffect?.let { effect ->
+                val effects = KeyEffectsView(context, effect, palette.effectColor ?: palette.accent, keyboardView.keyCorner, keyboardView.letterTypeface)
+                keyboardView.onKeyPressed = effects::press
+                addView(effects, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            }
             addView(OverlayFrame(context).apply { addView(panelView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)) }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         }
         if (options.oneHanded != OneHanded.OFF && !options.floating) {
@@ -735,9 +772,14 @@ class KeyboardContainer(
         return (if (h > 0) h else (40 * density).toInt()).coerceAtMost((56 * density).toInt())
     }
 
-    /** The theme background: flat colour, vertical gradient, or a picture with a dark overlay. */
+    /**
+     * The theme background: flat colour, vertical gradient, soft glows (ambient themes, drifting
+     * for dynamic ones), or a picture with a dark overlay.
+     */
     private fun keyboardBackground(): android.graphics.drawable.Drawable {
-        val base = palette.backgroundEnd?.let {
+        val base = if (palette.glows.isNotEmpty()) {
+            AmbientBackgroundDrawable(context, palette.background, palette.backgroundEnd, palette.glows, palette.driftPeriodMs)
+        } else palette.backgroundEnd?.let {
             GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(palette.background, it))
         } ?: palette.background.toDrawable()
         val image = palette.backgroundImage?.let { thumbnail(it, 1080) } ?: return base
@@ -826,6 +868,7 @@ class KeyboardContainer(
     fun render(state: KeyboardUiState) {
         keyboardView.setKeyboard(state.layout, state.shift)
         keyboardView.cursorSwipe = state.cursorSwipe
+        keyboardView.spaceLanguageSwipe = state.spaceLanguageSwipe
         keyboardView.trackpadVertical = state.trackpadVertical
         keyboardView.longPressMs = state.longPressMs
         keyboardView.gestures = state.gestures
@@ -838,6 +881,7 @@ class KeyboardContainer(
 
         if (uiState.value?.panel != state.panel && state.panel != Panel.NONE) keyboardView.cancelTouches()
         uiState.value = state
+        searchView.visibility = if (state.search == Panel.EMOJI) View.VISIBLE else View.GONE
         // Emoji and clipboard open above the toolbar (the keys stay), or in place of the keys if the
         // user chose that (Toolbar settings); editing and voice always cover the keys.
         val upper = state.panelsAbove && (state.panel == Panel.EMOJI || state.panel == Panel.CLIPBOARD)
@@ -851,15 +895,18 @@ class KeyboardContainer(
             hideUpper()
         }
         // Password fields hide the clipboard, voice and emoji shortcuts.
-        val items = if (state.field.isPassword) state.toolbar.filter { it == ToolbarItem.EDIT } else state.toolbar
+        // (The number pad stays: PIN fields are often plain password fields.)
+        val items = if (state.field.isPassword) state.toolbar.filter { it == ToolbarItem.EDIT || it == ToolbarItem.NUMBER_PAD } else state.toolbar
         val translating = state.translate != null
         val checking = state.check != null
-        if (items != shownToolbar || state.panel != shownPanel || translating != shownTranslating || checking != shownChecking) {
+        val numberPad = state.page == com.monolith.keyboard.core.model.KeyboardPage.NUMBER
+        if (items != shownToolbar || state.panel != shownPanel || translating != shownTranslating || checking != shownChecking || numberPad != shownNumberPad) {
             shownToolbar = items
             shownPanel = state.panel
             shownTranslating = translating
             shownChecking = checking
-            renderToolbar(items, state.panel, translating, checking)
+            shownNumberPad = numberPad
+            renderToolbar(items, state.panel, translating, checking, numberPad)
         }
         if (state.check != checkUi) {
             checkUi = state.check
@@ -900,7 +947,7 @@ class KeyboardContainer(
      * voice typing (always second from the right, next to the language button). Each tool
      * toggles: tap to open its panel, tap again to go back to the keys; the open one is highlighted.
      */
-    private fun renderToolbar(items: List<ToolbarItem>, open: Panel, translating: Boolean, checking: Boolean) {
+    private fun renderToolbar(items: List<ToolbarItem>, open: Panel, translating: Boolean, checking: Boolean, numberPad: Boolean = false) {
         toolbarButtons.removeAllViews()
         toolbarButtons.addView(
             toolbarButton(KeyboardIcon.SETTINGS, "Keyboard settings", false) { onAction(KeyAction.Host(HostCommand.OPEN_SETTINGS)) },
@@ -910,6 +957,7 @@ class KeyboardContainer(
             val active = when (item) {
                 ToolbarItem.TRANSLATE -> translating
                 ToolbarItem.CHECK -> checking
+                ToolbarItem.NUMBER_PAD -> numberPad && open == Panel.NONE
                 else -> item.panel == open
             }
             val description = if (active) "${item.title}. Tap to go back to the keys" else item.title
@@ -924,6 +972,9 @@ class KeyboardContainer(
                     toolbarButton(iconFor(item), description, active) {
                         onAction(if (active) KeyAction.EndCheck else KeyAction.StartCheck)
                     }
+                } else if (item == ToolbarItem.NUMBER_PAD) {
+                    // The number pad in any field; tap again (or its ABC key) for the letters.
+                    toolbarButton(iconFor(item), description, active) { onAction(KeyAction.ToggleNumberPad) }
                 } else if (item == ToolbarItem.TRANSLATE) {
                     // Opens the translate box above the toolbar; the keys stay for typing into it.
                     toolbarButton(iconFor(item), description, active) {
@@ -948,6 +999,7 @@ class KeyboardContainer(
         ToolbarItem.EDIT -> KeyboardIcon.EDIT
         ToolbarItem.TRANSLATE -> KeyboardIcon.TRANSLATE
         ToolbarItem.CHECK -> KeyboardIcon.SPELLCHECK
+        ToolbarItem.NUMBER_PAD -> KeyboardIcon.NUMBERS
     }
 
     /**
@@ -955,7 +1007,9 @@ class KeyboardContainer(
      * them (like Gboard); the one that space will commit is bold. More than three (Avro
      * candidates, emoji search) scroll sideways.
      */
-    private fun renderStrip(items: List<StripItem>) {
+    private fun renderStrip(items: List<StripItem>) = traced("Monolith.strip") { buildStrip(items) }
+
+    private fun buildStrip(items: List<StripItem>) {
         stripRow.removeAllViews()
         val fill = items.size <= 3
         stripScroll.scrollTo(0, 0)
@@ -990,38 +1044,118 @@ class KeyboardContainer(
         stripScroll.visibility != View.VISIBLE || stripRow.width <= stripScroll.width
 
     /**
-     * The top bar, recognising swipe shortcuts over it. Taps still reach the buttons: the swipe
-     * is only claimed (and the buttons' touch cancelled) once it is long and straight enough.
+     * The top bar, with swipe shortcuts (by default left = Undo, right = Redo) that show what they
+     * will do and can be called off (see [ToolbarSwipe]):
+     * - a touch that barely moves stays a tap for the button under it;
+     * - once the finger clearly heads sideways, a pill with the action slides in and fills;
+     * - full pill: a tick, and letting go runs the action (pill pops and glides off);
+     * - letting go early, or sliding back, does nothing.
      */
     private inner class SwipeToolbar : LinearLayout(context) {
-        private var downX = 0f
-        private var downY = 0f
-        private var claimed = false
+        private var swipe: ToolbarSwipe? = null
+        private var gestures: GestureDispatcher? = null
+        private var wasArmed = false
+
+        private fun binding(dir: SwipeDirection) = gestures?.bindingFor(GestureZone.TOOLBAR, GestureType.swipe(dir))
+
+        private fun begin(e: android.view.MotionEvent) {
+            val g = toolbarGestures
+            swipe = if (g == null || !toolbarSwipeAllowed()) null else ToolbarSwipe(
+                slop = SWIPE_SLOP_DP * density,
+                // Far enough to be deliberate, never so short that a sloppy tap fires it.
+                armDistance = maxOf(g.thresholds.minSwipeDp, MIN_ARM_DP) * density,
+                dominance = g.thresholds.dominance,
+            ) { dir -> g.bindingFor(GestureZone.TOOLBAR, GestureType.swipe(dir)) != null }
+            gestures = g
+            wasArmed = false
+            swipe?.down(e.x, e.y)
+        }
+
+        private fun track(phase: ToolbarSwipe.Phase) {
+            when (phase) {
+                ToolbarSwipe.Phase.Idle -> Unit
+                is ToolbarSwipe.Phase.Tracking -> {
+                    wasArmed = false
+                    val b = binding(phase.direction)
+                    if (b == null) swipeHint.cancel()
+                    else swipeHint.show(phase.direction, shortTitle(b.action.title), iconFor(b.action, phase.direction), phase.progress, armed = false)
+                }
+                is ToolbarSwipe.Phase.Armed -> {
+                    if (!wasArmed) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                    wasArmed = true
+                    val b = binding(phase.direction) ?: return
+                    swipeHint.show(phase.direction, shortTitle(b.action.title), iconFor(b.action, phase.direction), 1f, armed = true)
+                }
+            }
+        }
+
+        private fun finish() {
+            val s = swipe ?: return
+            val dir = s.up()
+            val action = dir?.let { gestures?.actionFor(GestureZone.TOOLBAR, GestureType.swipe(it)) }
+            if (action != null) {
+                performHapticFeedback(
+                    if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.CONFIRM
+                    else android.view.HapticFeedbackConstants.LONG_PRESS,
+                )
+                swipeHint.fire()
+                onAction(action)
+            } else {
+                swipeHint.cancel()
+            }
+            swipe = null
+        }
+
+        private fun abandon() {
+            swipe?.cancel()
+            swipe = null
+            swipeHint.cancel()
+        }
 
         override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
             when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    downX = e.x
-                    downY = e.y
-                    claimed = false
+                android.view.MotionEvent.ACTION_DOWN -> begin(e)
+                android.view.MotionEvent.ACTION_POINTER_DOWN -> abandon() // a second finger: not a swipe
+                android.view.MotionEvent.ACTION_MOVE -> {
+                    val s = swipe ?: return false
+                    track(s.move(e.x, e.y))
+                    if (s.claimed) {
+                        // Ours now: the button under the finger gets a cancel, not a click.
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        return true
+                    }
                 }
-                android.view.MotionEvent.ACTION_MOVE -> if (!claimed && e.pointerCount == 1) {
-                    val g = toolbarGestures ?: return false
-                    if (!toolbarSwipeAllowed()) return false
-                    val t = g.thresholds
-                    val dir = SwipeClassifier.classify(e.x - downX, e.y - downY, t.minSwipeDp * density, t.dominance) ?: return false
-                    val action = g.actionFor(GestureZone.TOOLBAR, GestureType.swipe(dir)) ?: return false
-                    claimed = true
-                    performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                    onAction(action)
-                    return true
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    // Never claimed: it was a tap or a small wobble on a button.
+                    swipe = null
                 }
             }
             return false
         }
 
-        @SuppressLint("ClickableViewAccessibility") // only swallows the rest of a claimed swipe
-        override fun onTouchEvent(e: android.view.MotionEvent): Boolean = claimed
+        @SuppressLint("ClickableViewAccessibility") // handles only the swipe; taps go to the buttons
+        override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+            val s = swipe ?: return false
+            when (e.actionMasked) {
+                android.view.MotionEvent.ACTION_MOVE -> track(s.move(e.x, e.y))
+                android.view.MotionEvent.ACTION_UP -> finish()
+                android.view.MotionEvent.ACTION_CANCEL -> abandon()
+            }
+            return true
+        }
+    }
+
+    /** A short name for the pill ("Open emoji panel" → "Emoji panel"). */
+    private fun shortTitle(title: String): String = title.removePrefix("Open ").replaceFirstChar { it.uppercase() }
+
+    private fun iconFor(action: com.monolith.keyboard.core.gesture.GestureAction, dir: SwipeDirection): KeyboardIcon = when (action) {
+        com.monolith.keyboard.core.gesture.GestureAction.UNDO -> KeyboardIcon.UNDO
+        com.monolith.keyboard.core.gesture.GestureAction.REDO -> KeyboardIcon.REDO
+        else -> when (dir) {
+            SwipeDirection.LEFT -> KeyboardIcon.ARROW_BACK
+            SwipeDirection.RIGHT -> KeyboardIcon.ARROW_FORWARD
+            else -> KeyboardIcon.ARROW_DOWN
+        }
     }
 
     private val dividerWidth = density.toInt().coerceAtLeast(1)

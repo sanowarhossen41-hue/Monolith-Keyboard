@@ -39,6 +39,39 @@ object Changelog {
     /** Newest first. */
     val RELEASES: List<ChangelogRelease> = listOf(
         ChangelogRelease(
+            "0.15.0", "26 Nov 2026",
+            listOf(
+                "The app speaks Bangla: tap বাংলা at the top of the home page (English | বাংলা)",
+                "Simpler settings: big tiles for what you change most, shorter descriptions, quick choice chips",
+                "Try the keyboard from any page with the floating keyboard button",
+                "Number and phone boxes open the number pad, also in apps where they didn't before",
+                "GIFs built in, no key needed (powered by KLIPY): trending, quick topics, moving previews",
+                "New emoji panel: Emoji, GIF, Stickers and Kaomoji always in the bottom bar; search shows live results above the keys",
+                "Themes page: a grid of theme cards with the filters pinned at the top",
+            ),
+        ),
+        ChangelogRelease(
+            "0.14.1", "21 Nov 2026",
+            listOf(
+                "Number pad in any text box: tap 123 in the top bar (or hold ?123); tap again or ABC for the letters",
+                "\"Number pad\" is also a gesture action, and the 123 button stays in password fields for PINs",
+            ),
+        ),
+        ChangelogRelease(
+            "0.14.0", "21 Nov 2026",
+            listOf(
+                "A friendly welcome on first start, and Typing → Quick setup: \"Set up like my old keyboard\" (Ridmik or Gboard)",
+                "Three styles: Classic (like Ridmik: slide the space bar to change language, symbol hints), Simple (like Gboard) and Modern",
+                "জাতীয় types exactly like Ridmik; turn on \"Fix vowel signs automatically\" in Typing & gestures if you liked the old tidying",
+                "Spelling check: Bangla in English letters is left alone, জাতীয় typed key by key is understood, fixes in the জাতীয় strip, more English mix-ups caught",
+                "143 themes in groups: Chameleon (the colour of the app you're in), cool dark, ambient glows, time of day, key-press effects and bouncy keys",
+                "30 key fonts, a different one for Bangla and English, or your own font file; no dotted circle on vowel-sign keys",
+                "Tap 😊 or 📋 again to close it; Undo and Redo work in every app (swipe the top bar)",
+                "Translate and Check stay readable on every theme, and an edited Chameleon or time-of-day theme keeps changing by itself",
+                "🐞 Report a bug from the home screen: opens a GitHub issue filled in with your phone's details",
+            ),
+        ),
+        ChangelogRelease(
             "0.13.3", "17 Nov 2026",
             listOf(
                 "The keyboard chooser lists your keyboards on vivo (OriginOS 6) instead of opening empty",
@@ -361,7 +394,7 @@ fun deviceInfo(context: Context): DeviceInfo {
 /** Opens [url] in the browser, or says so if the phone has no app for links. */
 fun openLink(context: Context, url: String) {
     if (!context.startFirst(Intent(Intent.ACTION_VIEW, url.toUri()))) {
-        Toast.makeText(context, "No app on this phone can open links", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("No app on this phone can open links", "এই ফোনে লিংক খোলার মতো কোনো অ্যাপ নেই"), Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -374,17 +407,24 @@ fun Context.startFirst(vararg intents: Intent): Boolean = intents.any { intent -
     runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
 }
 
-/** Android's share sheet with a short pitch and the download link. */
+/** Android's share sheet with a short pitch and the download link, in the app's language. */
 fun shareMonolith(context: Context) {
-    val text = "Monolith Keyboard (মনোলিথ) — a clean, private Bangla & English keyboard for Android: " +
-        "Avro phonetic, the National (জাতীয়) layout, offline translation and 64 themes. No ads.\n" +
-        "Download: ${MonolithLinks.LATEST_RELEASE}"
+    val text = tr(
+        "Monolith Keyboard (মনোলিথ) — a free, private Bangla & English keyboard for Android: " +
+            "Avro phonetic, the National (জাতীয়) layout, offline translation and 64 themes. No ads.\n" +
+            "Download: ${MonolithLinks.LATEST_RELEASE}",
+        "মনোলিথ কীবোর্ড — Android-এর জন্য ফ্রি ও প্রাইভেট বাংলা-ইংরেজি কীবোর্ড: " +
+            "অভ্র ফোনেটিক, জাতীয় লেআউট, অফলাইন অনুবাদ আর ৬৪টি থিম। কোনো বিজ্ঞাপন নেই।\n" +
+            "ডাউনলোড: ${MonolithLinks.LATEST_RELEASE}",
+    )
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "Monolith Keyboard")
+        putExtra(Intent.EXTRA_SUBJECT, tr("Monolith Keyboard", "মনোলিথ কীবোর্ড"))
         putExtra(Intent.EXTRA_TEXT, text)
     }
     runCatching {
-        context.startActivity(Intent.createChooser(send, "Share Monolith").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(
+            Intent.createChooser(send, tr("Share Monolith", "মনোলিথ শেয়ার করুন")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 }

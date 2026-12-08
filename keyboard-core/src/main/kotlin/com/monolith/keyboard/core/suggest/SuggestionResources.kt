@@ -1,10 +1,12 @@
 package com.monolith.keyboard.core.suggest
 
+import com.monolith.keyboard.bangla.phonetic.AvroGrammar
 import com.monolith.keyboard.bangla.phonetic.PhoneticEngine
 import com.monolith.keyboard.data.RoomHistoryStore
 import com.monolith.keyboard.suggest.AvroDictionarySearch
 import com.monolith.keyboard.suggest.AvroSuggester
 import com.monolith.keyboard.suggest.BanglaDictionary
+import com.monolith.keyboard.suggest.BanglishWords
 import com.monolith.keyboard.suggest.EnglishDictionary
 import com.monolith.keyboard.suggest.NextWordModel
 import com.monolith.keyboard.suggest.Suggester
@@ -31,6 +33,7 @@ class SuggestionResources @Inject constructor(private val store: RoomHistoryStor
     @Volatile private var english: EnglishDictionary? = null
     @Volatile private var bangla: BanglaDictionary? = null
     @Volatile private var avro: AvroSuggester? = null
+    @Volatile private var banglish: BanglishWords? = null
 
     /** The English next-word model (4.7 MB, loaded with the dictionaries); null until then or if damaged. */
     @Volatile var englishModel: NextWordModel? = null
@@ -40,7 +43,11 @@ class SuggestionResources @Inject constructor(private val store: RoomHistoryStor
     @Volatile var banglaModel: NextWordModel? = null
         private set
 
-    val suggester = Suggester({ english }, { bangla }, { avro }, history, model = { englishModel }, banglaModel = { banglaModel })
+    /** The Banglish next-word model (English layout); null until loaded or if missing. */
+    @Volatile var banglishModel: NextWordModel? = null
+        private set
+
+    val suggester = Suggester({ english }, { bangla }, { avro }, history, model = { englishModel }, banglaModel = { banglaModel }, banglish = { banglish }, banglishModel = { banglishModel })
 
     private val started = AtomicBoolean(false)
 
@@ -63,6 +70,9 @@ class SuggestionResources @Inject constructor(private val store: RoomHistoryStor
             onProgress()
         }
         runCatching { englishModel = NextWordModel.loadEnglish() }
+        banglish = runCatching { BanglishWords.load() }.getOrNull()
+        onProgress()
+        banglishModel = NextWordModel.loadBanglish()
         onProgress()
         runCatching { banglaModel = NextWordModel.loadBangla() }
         onProgress()

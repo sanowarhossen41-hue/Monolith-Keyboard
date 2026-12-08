@@ -38,7 +38,7 @@ const markGroup = (fill, withTaps) => `    <group
         <path android:fillColor="${fill}" android:pathData="${LEAF}" />
     </group>`;
 fs.writeFileSync(path.join(RES, 'drawable/ic_launcher_foreground.xml'), head +
-`<!-- Monolith's mark (shared with Jolpai Type): a keyboard with the keys cut out, an olive (জলপাই)
+`<!-- Monolith's mark (shared with Jolpai Type): a keyboard with the keys cut out, an olive (মনোলিথ)
      as the lit key and a leaf. Dark ink on the olive ic_launcher_background, inside the
      adaptive-icon safe zone (66dp circle in the 108dp canvas). Made by scripts/gen-logo.js. -->
 ` + vec(markGroup(INK)) + '\n');

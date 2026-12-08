@@ -54,6 +54,17 @@ import com.monolith.keyboard.core.theme.ThemeRepository
 import com.monolith.keyboard.theme.KeyboardTheme
 import com.monolith.keyboard.theme.BuiltInThemes
 import androidx.compose.runtime.remember
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -64,6 +75,7 @@ class MainActivity : ComponentActivity() {
     /** Screen requested by the keyboard (e.g. "Manage" in the clipboard panel). */
     private val requestedScreen = mutableStateOf<Destination?>(null)
 
+    @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         // The app is always dark (Monolith olive), so the system bars always get light icons.
         enableEdgeToEdge(
@@ -71,6 +83,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
+        AppLanguage.load(this)
         if (savedInstanceState == null) playLaunchAnimation()
         if (savedInstanceState == null) handleScreenExtra(intent)
         setContent {
@@ -130,7 +143,31 @@ class MainActivity : ComponentActivity() {
                 }
                 val peek by animateFloatAsState(backProgress, spring(stiffness = Spring.StiffnessMediumLow), label = "peek")
                 val theme = ThemeRepository.resolve(settings.themeId, customThemes, systemDark)
+                val showWelcome by viewModel.showWelcome.collectAsStateWithLifecycle()
 
+                // First run: the welcome flow, then the settings home fades in. Nothing is drawn
+                // until the flag has loaded (the launch screen is still up then).
+                AnimatedContent(
+                    targetState = showWelcome,
+                    transitionSpec = { fadeIn(tween(360)) togetherWith fadeOut(tween(240)) },
+                    label = "welcome",
+                ) { welcome ->
+                if (welcome == true) {
+                    WelcomeFlow(
+                        settings = settings,
+                        theme = theme,
+                        setup = setup,
+                        onApply = viewModel::applyWelcome,
+                        // Opened again from Quick setup, it returns there (the page stack is kept).
+                        onFinish = viewModel::finishWelcome,
+                        onOpenKeyboardSettings = { startFirst(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS), Intent(Settings.ACTION_SETTINGS)) },
+                        onPickKeyboard = ::pickKeyboard,
+                    )
+                } else if (welcome == false) {
+
+                // The floating keyboard button and its "try the keyboard" panel sit over every page.
+                var trying by rememberSaveable { mutableStateOf(false) }
+                Box(Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = screen,
                     // Black behind the pages: a page that fades while covered reads as dimmed.
@@ -171,7 +208,6 @@ class MainActivity : ComponentActivity() {
                             settings = settings,
                             themeName = theme.name,
                             learnedWordCount = learnedCount,
-                            personalWordCount = personalWords.size,
                             onOpenKeyboardSettings = { startFirst(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS), Intent(Settings.ACTION_SETTINGS)) },
                             onPickKeyboard = ::pickKeyboard,
                             onOpen = open,
@@ -219,14 +255,40 @@ class MainActivity : ComponentActivity() {
                         Destination.THEMES -> ThemesScreen(viewModel, settings, customThemes, systemDark, onEdit = { editingTheme = it; open(Destination.THEME_EDITOR) }, onBack = back)
                         Destination.THEME_EDITOR -> editingTheme?.let { ThemeEditorScreen(viewModel, settings, it, back) } ?: back()
                         Destination.SIZE -> SizeScreen(viewModel, settings, theme, back)
+                        Destination.KEY_FONT -> KeyFontScreen(viewModel, settings, theme, back)
                         Destination.SOUND -> SoundScreen(viewModel, settings, back)
                         Destination.PRIVACY -> PrivacyScreen(viewModel, settings, learnedCount, back)
                         Destination.BACKUP -> BackupScreen(viewModel, back)
-                        Destination.ABOUT -> AboutScreen(back)
+                        Destination.ABOUT -> AboutScreen(back, onReport = { open(Destination.REPORT_BUG) })
                         Destination.TEST_FIELDS -> TestFieldsScreen(back)
                         Destination.STATS -> TypingStatsScreen(back)
+                        Destination.QUICK_SETUP -> QuickSetupScreen(viewModel, settings, theme, back)
+                        Destination.REPORT_BUG -> BugReportScreen(settings, setup, back)
                     }
                     }
+                }
+                // Hidden while another page's text field has the keyboard up, and on the page
+                // of test fields (it is the same thing, bigger).
+                AnimatedVisibility(
+                    visible = !trying && !WindowInsets.isImeVisible && screen != Destination.TEST_FIELDS,
+                    enter = scaleIn(initialScale = 0.6f) + fadeIn(),
+                    exit = scaleOut(targetScale = 0.6f) + fadeOut(),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .navigationBarsPadding()
+                        .padding(end = 16.dp, bottom = 16.dp),
+                ) {
+                    TryKeyboardButton(expanded = screen == Destination.HOME, onClick = { trying = true })
+                }
+                TryKeyboardSheet(
+                    visible = trying,
+                    keyboardReady = setup.enabled && setup.selected,
+                    onPickKeyboard = ::pickKeyboard,
+                    onMoreFields = { open(Destination.TEST_FIELDS) },
+                    onClose = { trying = false },
+                )
+                }
+                }
                 }
             }
         }
@@ -338,7 +400,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openDefaultKeyboardSettings() {
-        Toast.makeText(this, "Choose “Monolith Keyboard” as the default or current keyboard", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, tr("Choose “Monolith Keyboard” as the default or current keyboard", "ডিফল্ট বা বর্তমান কীবোর্ড হিসেবে “Monolith Keyboard” বেছে নিন"), Toast.LENGTH_LONG).show()
         startFirst(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS), Intent(Settings.ACTION_SETTINGS))
     }
 }
@@ -353,17 +415,17 @@ private const val ANCHOR_SETTLE_MS = 250L
 private const val LAUNCH_HOLD_MS = 850L
 
 /** Page push timing: long enough to see, short enough not to wait for. */
-private const val PAGE_MS = 380
+internal const val PAGE_MS = 380
 
 /** Lets the new page's heavy first frame pass before anything moves. */
-private const val PAGE_DELAY_MS = 50
+internal const val PAGE_DELAY_MS = 50
 
 /** A quick start that settles gently (iOS/Material page-push feel), no overshoot. */
-private val PageEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
+internal val PageEasing = CubicBezierEasing(0.2f, 0.9f, 0.25f, 1f)
 
 /** The app's screens. */
 
 enum class Destination {
-    HOME, LANGUAGES, TYPING, GESTURES, SUGGESTIONS, DICTIONARY, THEMES, THEME_EDITOR, SIZE, SOUND,
-    CLIPBOARD_SETTINGS, CLIPBOARD, SNIPPETS, TOOLBAR, VOICE, MEDIA, PRIVACY, BACKUP, ABOUT, TEST_FIELDS, STATS,
+    HOME, LANGUAGES, TYPING, GESTURES, SUGGESTIONS, DICTIONARY, THEMES, THEME_EDITOR, SIZE, KEY_FONT, SOUND,
+    CLIPBOARD_SETTINGS, CLIPBOARD, SNIPPETS, TOOLBAR, VOICE, MEDIA, PRIVACY, BACKUP, ABOUT, TEST_FIELDS, STATS, QUICK_SETUP, REPORT_BUG,
 }

@@ -52,27 +52,39 @@ import com.monolith.keyboard.ui.R as UiR
 @Composable
 fun BackupScreen(vm: MainViewModel, onBack: () -> Unit) {
     var includeLearned by rememberSaveable { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    // The outcome, not its words: the note is worded while drawing, so it follows the app's language.
+    var result by remember { mutableStateOf<BackupResult?>(null) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) vm.exportBackup(uri, includeLearned) { message = it }
+        if (uri != null) vm.exportBackup(uri, includeLearned) { result = it }
     }
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) vm.restoreBackup(uri) { message = it }
+        if (uri != null) vm.restoreBackup(uri) { result = it }
     }
-    SettingsScaffold("Backup & restore", onBack) {
+    SettingsScaffold(tr("Backup & restore", "ব্যাকআপ ও রিস্টোর"), onBack) {
         SettingsNote(
-            "A backup file holds your settings, personal dictionary, snippets and custom themes. It never " +
-                "includes clipboard history, pictures or your GIPHY key. You choose where it's saved; Monolith " +
-                "doesn't upload it anywhere.",
+            tr(
+                "A file with your settings, dictionary, snippets and themes. It never holds clipboard history, " +
+                    "pictures or your GIPHY key, and nothing is uploaded.",
+                "আপনার সেটিংস, অভিধান, স্নিপেট ও থিম একটি ফাইলে থাকে। ক্লিপবোর্ডের ইতিহাস, ছবি বা আপনার GIPHY কী " +
+                    "এতে কখনো থাকে না, আর কিছুই আপলোড হয় না।",
+            ),
         )
         SettingsGroup {
-            SettingsItem("Save backup", "Choose where to save the file", UiR.drawable.ms_save, showChevron = false) {
+            SettingsItem(
+                tr("Save a backup", "ব্যাকআপ নিন"),
+                tr("Choose where to save the file", "ফাইলটি কোথায় রাখবেন বেছে নিন"),
+                UiR.drawable.ms_save,
+                showChevron = false,
+            ) {
                 val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                 exporter.launch("monolith-backup-$date.json")
             }
             SettingsSwitch(
-                "Include learned words",
-                "Words, word pairs and Avro choices learned from your typing. Keep the file private if you include them.",
+                tr("Include learned words", "শেখা শব্দও রাখুন"),
+                tr(
+                    "Words learned from your typing. Keep the file private if you include them.",
+                    "আপনার টাইপ থেকে শেখা শব্দ। এগুলো রাখলে ফাইলটি কাউকে দেবেন না।",
+                ),
                 includeLearned,
                 { includeLearned = it },
                 UiR.drawable.ms_auto_awesome,
@@ -80,14 +92,38 @@ fun BackupScreen(vm: MainViewModel, onBack: () -> Unit) {
         }
         SettingsGroup {
             SettingsItem(
-                "Restore from a file",
-                "Settings are replaced; words, snippets and themes are added",
+                tr("Restore from a file", "ফাইল থেকে রিস্টোর করুন"),
+                tr("Replaces your settings; adds words, snippets and themes", "সেটিংস বদলে যাবে; শব্দ, স্নিপেট ও থিম যোগ হবে"),
                 UiR.drawable.ms_settings_backup_restore,
                 showChevron = false,
             ) { importer.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
         }
-        message?.let { SettingsNote(it) }
+        result?.let { SettingsNote(backupMessage(it)) }
     }
+}
+
+/** A backup or restore outcome in the app's language. */
+private fun backupMessage(result: BackupResult): String = when (result) {
+    BackupResult.Saved -> tr("Backup saved.", "ব্যাকআপ সেভ হয়েছে।")
+    is BackupResult.Restored -> with(result.summary) {
+        if (learnedWords > 0) {
+            tr(
+                "Restored $settings settings, $personalWords dictionary words, $snippets snippets, $themes themes " +
+                    "and $learnedWords learned words.",
+                "রিস্টোর হয়েছে: ${num(settings)}টি সেটিং, অভিধানের ${num(personalWords)}টি শব্দ, ${num(snippets)}টি স্নিপেট, " +
+                    "${num(themes)}টি থিম ও ${num(learnedWords)}টি শেখা শব্দ।",
+            )
+        } else {
+            tr(
+                "Restored $settings settings, $personalWords dictionary words, $snippets snippets and $themes themes.",
+                "রিস্টোর হয়েছে: ${num(settings)}টি সেটিং, অভিধানের ${num(personalWords)}টি শব্দ, ${num(snippets)}টি স্নিপেট ও " +
+                    "${num(themes)}টি থিম।",
+            )
+        }
+    }
+    BackupResult.SaveFailed -> tr("Couldn't save the backup.", "ব্যাকআপ সেভ করা গেল না।")
+    BackupResult.NotABackup -> tr("That file isn't a Monolith backup.", "এই ফাইলটি মনোলিথয়ের ব্যাকআপ নয়।")
+    BackupResult.RestoreFailed -> tr("Couldn't restore the backup.", "ব্যাকআপ রিস্টোর করা গেল না।")
 }
 
 private data class Notice(val title: String, val notice: String, val licence: String)
@@ -99,8 +135,11 @@ private val NOTICES = listOf(
     Notice("Emoji data (Unicode Emoji 17.0, CLDR 49) — Unicode License V3", "/emoji/NOTICE.txt", "/emoji/LICENSE-UNICODE-V3.txt"),
     Notice("Icons (Material Symbols by Google) — Apache-2.0", "/icons/NOTICE.txt", "/en/LICENSE-APACHE-2.0.txt"),
     Notice("Bangla word frequencies (FrequencyWords, OpenSubtitles) — CC BY-SA 4.0; code MIT", "/bn/NOTICE.txt", "/bn/LICENSE-MIT-FrequencyWords.txt"),
+    Notice("Banglish spellings (BanglaTLit, Fahim et al. 2024) — MIT", "/bn/NOTICE.txt", "/bn/LICENSE-MIT-BanglaTLit.txt"),
+    Notice("Bangla next-word model (trained for Monolith on HPLT, YouTube and online comments, Common Voice, OpenSubtitles, Tatoeba, Wikipedia) — CC BY-SA 4.0", "/lm/NOTICE.txt", "/lm/CC-BY-SA-4.0.txt"),
+    Notice("Banglish next-word model (trained for Monolith on BanglaTLit, YouTube comments, BANTEN and other Mendeley comment sets) — CC BY 4.0; BanglaTLit MIT", "/lm/NOTICE.txt", "/bn/LICENSE-MIT-BanglaTLit.txt"),
     Notice("English next-word model (Destin Moss, youcoded.ai; FineWeb and Tatoeba) — ODC-By 1.0 and CC BY 2.0 FR", "/lm/NOTICE.txt", "/lm/ODC-By-1.0.txt"),
-    Notice("Key fonts: Hind Siliguri, Tiro Bangla, Galada, Atma (Google Fonts) — SIL Open Font License 1.1", "/fonts/NOTICE.txt", "/fonts/OFL.txt"),
+    Notice("Key fonts: Hind Siliguri, Tiro Bangla, Galada, Atma, Baloo Da 2, Mina, Poppins, Quicksand, Space Mono, Pacifico, Dancing Script, Lobster, Kaushan Script, Indie Flower, Righteous, Orbitron, Press Start 2P (Google Fonts) — SIL Open Font License 1.1", "/fonts/NOTICE.txt", "/fonts/OFL.txt"),
 )
 
 // Read through one of the app's own classes: NOTICES::class.java is a system List class whose
@@ -111,7 +150,7 @@ private fun resourceText(path: String): String =
 /** Where an update check stands. */
 /** Version, updates, developer, privacy summary, permissions, and the licences of everything Monolith includes. */
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onReport: (() -> Unit)? = null) {
     val context = LocalContext.current
     val info = remember { deviceInfo(context) }
     val version = info.appVersion
@@ -124,47 +163,109 @@ fun AboutScreen(onBack: () -> Unit) {
         onPauseOrDispose { }
     }
 
-    SettingsScaffold("About Monolith", onBack) {
+    SettingsScaffold(tr("About Monolith", "মনোলিথ সম্পর্কে"), onBack) {
         AboutHeader(version)
 
-        SettingsGroup("Updates & feedback", tone = GroupTone.PRIMARY) {
+        SettingsGroup(tr("Updates & feedback", "আপডেট ও মতামত"), tone = GroupTone.PRIMARY) {
             UpdateSection(update, version)
-            SettingsItem("What's new", "Changes in each version", UiR.drawable.ms_new_releases) { showChanges = true }
-            SettingsItem("Report a problem", "Opens a GitHub issue with your phone and app version filled in", UiR.drawable.ms_bug_report) {
-                openLink(context, AppUpdates.issueUrl(info) { Uri.encode(it) })
+            SettingsItem(
+                tr("What's new", "নতুন কী আছে"),
+                tr("Changes in each version", "প্রতিটি ভার্সনে কী বদলেছে"),
+                UiR.drawable.ms_new_releases,
+            ) { showChanges = true }
+            SettingsItem(
+                tr("Report a problem", "সমস্যা জানান"),
+                tr("Describe it and send it on GitHub", "কী হয়েছে লিখে GitHub-এ পাঠান"),
+                UiR.drawable.ms_bug_report,
+            ) {
+                if (onReport != null) onReport() else openLink(context, AppUpdates.issueUrl(info) { Uri.encode(it) })
             }
-            SettingsItem("Share Monolith", "Send the download link to a friend", UiR.drawable.ms_share) { shareMonolith(context) }
+            SettingsItem(
+                tr("Share Monolith", "মনোলিথ শেয়ার করুন"),
+                tr("Send the download link to a friend", "বন্ধুকে ডাউনলোডের লিংক পাঠান"),
+                UiR.drawable.ms_share,
+            ) { shareMonolith(context) }
         }
 
-        SettingsGroup("Developer") {
-            SettingsItem(MonolithLinks.DEVELOPER_NAME, "Made in Bangladesh 🇧🇩", UiR.drawable.ms_code, showChevron = false) {}
+        SettingsGroup(tr("Developer", "ডেভেলপার")) {
+            SettingsItem(
+                MonolithLinks.DEVELOPER_NAME,
+                tr("Made in Bangladesh 🇧🇩", "বাংলাদেশে তৈরি 🇧🇩"),
+                UiR.drawable.ms_code,
+                showChevron = false,
+            ) {}
             SettingsItem("GitHub", MonolithLinks.DEVELOPER_GITHUB.removePrefix("https://"), UiR.drawable.ms_open_in_new) {
                 openLink(context, MonolithLinks.DEVELOPER_GITHUB)
             }
             SettingsItem("Based on Jolpai Keyboard", "Original keyboard by ${MonolithLinks.ORIGINAL_NAME}", UiR.drawable.ms_link) {
                 openLink(context, MonolithLinks.ORIGINAL_PROJECT)
             }
-            SettingsItem("Source code", "Open source under Apache-2.0 · ⭐ star it on GitHub", UiR.drawable.ms_link) {
+            SettingsItem(
+                tr("Source code", "সোর্স কোড"),
+                tr("Open source (Apache-2.0) · ⭐ star it on GitHub", "ওপেন সোর্স (Apache-2.0) · GitHub-এ ⭐ দিন"),
+                UiR.drawable.ms_link,
+            ) {
                 openLink(context, MonolithLinks.REPO)
             }
         }
 
-        SettingsGroup("Privacy") {
-            Bullet(UiR.drawable.ms_lock, "Everything you type stays on this phone. No account, no analytics, no ads, and no logs of what you type.")
-            Bullet(UiR.drawable.ms_auto_awesome, "Learning never happens in password, private (incognito) or no-suggestion fields. You can turn it off or clear it.")
-            Bullet(UiR.drawable.ms_content_paste, "Clipboard history is saved only while Monolith is your keyboard, never from password fields or sensitive copies, and is deleted on your schedule.")
-            Bullet(UiR.drawable.ms_backup, "Typing data, clipboard pictures and stickers are left out of Android's cloud backup and device transfer.")
-            Bullet(UiR.drawable.ms_gif_box, "The internet is used only for GIF search with your own GIPHY key, to download the offline translation pack when you ask, and for updates when you tap them (Check for updates asks GitHub for the latest version; Update downloads it from GitHub; nothing about you or your typing is sent). Translation itself runs on the phone. Voice typing uses your phone's speech service, which may work online.")
+        SettingsGroup(tr("Privacy", "গোপনীয়তা")) {
+            Bullet(
+                UiR.drawable.ms_lock,
+                tr(
+                    "Everything you type stays on this phone. No account, no tracking, no ads.",
+                    "আপনি যা টাইপ করেন, সব এই ফোনেই থাকে। কোনো অ্যাকাউন্ট নেই, ট্র্যাকিং নেই, বিজ্ঞাপন নেই।",
+                ),
+            )
+            Bullet(
+                UiR.drawable.ms_auto_awesome,
+                tr(
+                    "Nothing is learned in password or private (incognito) fields. You can turn learning off or clear it.",
+                    "পাসওয়ার্ড বা প্রাইভেট (ইনকগনিটো) ঘরে কিছুই শেখে না। চাইলে শেখা বন্ধ করতে বা মুছে ফেলতে পারেন।",
+                ),
+            )
+            Bullet(
+                UiR.drawable.ms_content_paste,
+                tr(
+                    "Clipboard history never keeps passwords or sensitive copies, and is deleted on your schedule.",
+                    "পাসওয়ার্ড বা গোপন কিছু কপি করলে ক্লিপবোর্ডের ইতিহাসে থাকে না; বাকিটা আপনার ঠিক করা সময়ে মুছে যায়।",
+                ),
+            )
+            Bullet(
+                UiR.drawable.ms_backup,
+                tr(
+                    "Typing data, copied pictures and stickers stay out of Android's cloud backup and phone transfer.",
+                    "টাইপিংয়ের তথ্য, কপি করা ছবি ও স্টিকার Android-এর ক্লাউড ব্যাকআপ বা নতুন ফোনে ট্রান্সফারে যায় না।",
+                ),
+            )
+            Bullet(
+                UiR.drawable.ms_gif_box,
+                tr(
+                    "The internet is used only when you ask: GIF search, the translation pack and updates. Nothing about " +
+                        "you or your typing is sent. Voice typing uses your phone's speech service, which may go online.",
+                    "ইন্টারনেট লাগে শুধু আপনি চাইলে: GIF খোঁজা, অনুবাদের প্যাক আর আপডেটের জন্য। আপনার বা আপনার লেখার কোনো " +
+                        "তথ্য পাঠানো হয় না। ভয়েস টাইপিং ফোনের নিজস্ব স্পিচ সার্ভিস দিয়ে হয়, যা অনলাইনে যেতে পারে।",
+                ),
+            )
         }
 
-        SettingsGroup("Permissions") {
-            Bullet(UiR.drawable.ms_mic, "Microphone — only for voice typing, asked for on the Voice typing screen.")
-            Bullet(UiR.drawable.ms_language, "Internet — only for GIF search with your own GIPHY key, downloading the offline translation pack, and checking for and downloading updates when you tap them.")
-            Bullet(UiR.drawable.ms_vibration, "Vibration — for the key-press strengths you choose.")
-            Bullet(UiR.drawable.ms_system_update, "Install apps — only to install Monolith's own update when you tap Update; Android asks you to confirm every time.")
+        SettingsGroup(tr("Permissions", "অনুমতি")) {
+            Bullet(UiR.drawable.ms_mic, tr("Microphone — only for voice typing.", "মাইক্রোফোন — শুধু ভয়েস টাইপিংয়ের জন্য।"))
+            Bullet(
+                UiR.drawable.ms_language,
+                tr("Internet — only for GIFs, the translation pack and updates.", "ইন্টারনেট — শুধু GIF, অনুবাদের প্যাক আর আপডেটের জন্য।"),
+            )
+            Bullet(UiR.drawable.ms_vibration, tr("Vibration — for key-press feedback.", "ভাইব্রেশন — কী চাপলে হালকা কাঁপার জন্য।"))
+            Bullet(
+                UiR.drawable.ms_system_update,
+                tr(
+                    "Install apps — only for Monolith's own updates; Android asks you every time.",
+                    "অ্যাপ ইনস্টল — শুধু মনোলিথয়ের নিজের আপডেটের জন্য; প্রতিবার Android আপনার অনুমতি চায়।",
+                ),
+            )
         }
 
-        SettingsGroup("Open-source data and licences") {
+        SettingsGroup(tr("Open-source credits", "ওপেন-সোর্স কৃতজ্ঞতা")) {
             NOTICES.forEach { n ->
                 Column(
                     Modifier
@@ -178,7 +279,11 @@ fun AboutScreen(onBack: () -> Unit) {
                         MsIcon(UiR.drawable.ms_description, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(16.dp))
                         Text(n.title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        MsIcon(UiR.drawable.ms_expand_more, if (open == n.title) "Hide" else "Show", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        MsIcon(
+                            UiR.drawable.ms_expand_more,
+                            if (open == n.title) tr("Hide", "লুকান") else tr("Show", "দেখুন"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     if (open == n.title) {
                         Text(resourceText(n.notice), fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(top = 10.dp))
@@ -187,7 +292,12 @@ fun AboutScreen(onBack: () -> Unit) {
                 }
             }
         }
-        SettingsNote("Built with Kotlin and Jetpack (Compose, Room, DataStore, Hilt) — Apache-2.0.")
+        SettingsNote(
+            tr(
+                "Built with Kotlin and Jetpack (Compose, Room, DataStore, Hilt) — Apache-2.0.",
+                "Kotlin ও Jetpack (Compose, Room, DataStore, Hilt) দিয়ে তৈরি — Apache-2.0।",
+            ),
+        )
     }
 
     if (showChanges) WhatsNewDialog(installed = version, onClose = { showChanges = false }) {
@@ -221,10 +331,14 @@ private fun AboutHeader(version: String) {
             Spacer(Modifier.width(18.dp))
             Column {
                 Text("Monolith Keyboard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Text("মনোলিথ কিবোর্ড", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text("মনোলিথ কীবোর্ড", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(6.dp))
-                Text("Version $version", style = MaterialTheme.typography.bodyMedium)
-                Text("by ${MonolithLinks.DEVELOPER_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr("Version $version", "ভার্সন ${version.digits()}"), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    tr("by ${MonolithLinks.DEVELOPER_NAME}", "তৈরি করেছেন ${MonolithLinks.DEVELOPER_NAME}"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -236,13 +350,22 @@ private fun WhatsNewDialog(installed: String, onClose: () -> Unit, onAllReleases
     AlertDialog(
         onDismissRequest = onClose,
         icon = { MsIcon(UiR.drawable.ms_new_releases, null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("What's new") },
+        title = { Text(tr("What's new", "নতুন কী আছে")) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Changelog.RELEASES.forEach { r ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        val heading = if (r.released) "Version ${r.version} · ${r.date}" else "${r.version} · in development"
-                        val mark = if (r.released && AppUpdates.compareVersions(r.version, installed) == 0) "  (installed)" else ""
+                        // The changes themselves stay English, so the version and date keep Latin digits.
+                        val heading = if (r.released) {
+                            tr("Version ${r.version} · ${r.date}", "ভার্সন ${r.version} · ${r.date}")
+                        } else {
+                            tr("${r.version} · in development", "${r.version} · তৈরি হচ্ছে")
+                        }
+                        val mark = if (r.released && AppUpdates.compareVersions(r.version, installed) == 0) {
+                            tr("  (installed)", "  (ইনস্টল করা আছে)")
+                        } else {
+                            ""
+                        }
                         Text(heading + mark, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                         r.changes.forEach { c ->
                             Row {
@@ -254,8 +377,8 @@ private fun WhatsNewDialog(installed: String, onClose: () -> Unit, onAllReleases
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
-        dismissButton = { TextButton(onClick = onAllReleases) { Text("All releases") } },
+        confirmButton = { TextButton(onClick = onClose) { Text(tr("Close", "বন্ধ করুন")) } },
+        dismissButton = { TextButton(onClick = onAllReleases) { Text(tr("All releases", "সব রিলিজ")) } },
     )
 }
 

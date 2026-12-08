@@ -62,7 +62,7 @@ import com.monolith.keyboard.data.EmojiUsageEntity
 import com.monolith.keyboard.emoji.EmojiData
 import com.monolith.keyboard.media.Gif
 import com.monolith.keyboard.media.GifCache
-import com.monolith.keyboard.media.GiphyProvider
+import com.monolith.keyboard.media.GifException
 import com.monolith.keyboard.media.Sticker
 import com.monolith.keyboard.media.StickerStore
 import com.monolith.keyboard.voice.VoiceAvailability
@@ -126,6 +126,10 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
     private val voiceAvailability = MutableStateFlow<VoiceAvailability?>(null)
     private val stickerStore by lazy { StickerStore(this) }
     private val gifCache by lazy { GifCache(this) }
+    private val recentGifs by lazy { RecentGifs(this) }
+
+    /** The search that led to the GIFs on screen ("" for trending), sent with a share. */
+    private var lastGifQuery = ""
     private lateinit var recentEmoji: StateFlow<List<String>>
     private lateinit var favoriteEmoji: StateFlow<List<String>>
 
@@ -141,7 +145,7 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
     private val backgroundRunner = SuggestionRunner { work, deliver ->
         suggestionJob?.cancel()
         suggestionJob = scope.launch {
-            val result = withContext(Dispatchers.Default) { work() }
+            val result = withContext(Dispatchers.Default) { traced("Monolith.suggest") { work() } }
             deliver(result)
         }
     }
@@ -196,7 +200,9 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
     /** Whether this phone's font can draw [emoji] (older phones lack newer emoji). */
     private fun canDraw(emoji: String): Boolean = glyphCache.getOrPut(emoji) { PaintCompat.hasGlyph(glyphPaint, emoji) }
 
-    override fun onCreate() {
+    override fun onCreate() = traced("Monolith.imeCreate") { createService() }
+
+    private fun createService() {
         super.onCreate() // Hilt injects here
         scope.launch { clipboardRepository.addPacksOnce() } // ready-made snippet packs, once
         savedStateController.performAttach()
@@ -246,6 +252,7 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
                     touchPrefs.edit { putLong(KEY_RESET_SEEN, it.touchCalibrationReset).putString(KEY_CALIBRATION, "") }
                 }
                 controller.updateSettings(it)
+                noteTypingApp(typingPackage) // a Chameleon theme just chosen needs the app's colour
                 rebuildIfAppearanceChanged()
             }
         }
@@ -267,10 +274,12 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
 
         // Avro rules first (needed for the first Bangla key press), then history, dictionaries, emoji.
         scope.launch(Dispatchers.Default) {
-            controller.preloadAvro()
+            beginAsyncTrace("Monolith.loadDictionaries", 0)
+            traced("Monolith.loadAvro") { controller.preloadAvro() }
             suggestionResources.loadAll { scope.launch { controller.onSuggestionDataLoaded() } }
-            emojiData = EmojiData.load()
+            emojiData = traced("Monolith.loadEmoji") { EmojiData.load() }
             buildEmojiPredictor()
+            endAsyncTrace("Monolith.loadDictionaries", 0)
             scope.launch { controller.onSuggestionDataLoaded() }
         }
 
@@ -294,7 +303,9 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
         scope.launch { voice.state.collect { if (inlineVoice) renderVoiceBar() } }
     }
 
-    override fun onCreateInputView(): View {
+    override fun onCreateInputView(): View = traced("Monolith.createInputView") { createInputView() }
+
+    private fun createInputView(): View {
         window.window?.decorView?.let { decor ->
             decor.setViewTreeLifecycleOwner(this)
             decor.setViewTreeSavedStateRegistryOwner(this)
@@ -322,7 +333,7 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
         renderJob?.cancel()
         renderJob = scope.launch {
             controller.state.collect { s ->
-                view.render(s)
+                traced("Monolith.render") { view.render(s) }
                 onPanelShown(s)
                 onTranslateState(s.translate)
                 onCheckState(s.check)
@@ -449,12 +460,41 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
 
     // ------------------------------------------------------------------ appearance
 
-    /** The chosen theme, or on a festival day (with "Festival themes" on) that day's theme. */
+    /**
+     * The chosen theme, or on a festival day (with "Festival themes" on) that day's theme. A
+     * time-of-day theme comes with the colours of this moment, so [appearanceKey] changes (and the
+     * keyboard is rebuilt when it next opens) as the day goes on.
+     */
     private fun currentTheme(): KeyboardTheme {
         if (settings.festivalThemes) {
             com.monolith.keyboard.theme.Festivals.on(java.time.LocalDate.now())?.let { return it.theme }
         }
-        return ThemeRepository.resolve(settings.themeId, customThemes, KeyboardPalette.isNight(this))
+        val chosen = ThemeRepository.resolve(settings.themeId, customThemes, KeyboardPalette.isNight(this))
+        val now = com.monolith.keyboard.theme.LiveThemes.at(chosen, java.time.LocalTime.now())
+        if (now.live !is com.monolith.keyboard.theme.LiveStyle.AppColour) return now
+        // Chameleon: the colour of the app being typed in. Until a new app's colour is worked out,
+        // the last one stays, so the keyboard doesn't flash grey in between.
+        val pkg = typingPackage
+        if (pkg != null && AppColours.known(pkg)) lastAppColour = AppColours.cached(pkg)
+        return com.monolith.keyboard.theme.AppTint.apply(now, lastAppColour)
+    }
+
+    /** The app the keyboard is typing into, for Chameleon themes. */
+    private var typingPackage: String? = null
+    private var lastAppColour: Int? = null
+
+    /**
+     * Notes the app being typed in. With a Chameleon theme, an app seen for the first time has its
+     * icon colour worked out off the main thread (a few ms), then the keyboard takes it on.
+     */
+    private fun noteTypingApp(pkg: String?) {
+        typingPackage = pkg
+        if (pkg == null || AppColours.known(pkg)) return
+        if (ThemeRepository.resolve(settings.themeId, customThemes, false).live !is com.monolith.keyboard.theme.LiveStyle.AppColour) return
+        scope.launch {
+            withContext(Dispatchers.Default) { AppColours.colourNow(this@MonolithImeService, pkg) }
+            if (typingPackage == pkg) rebuildIfAppearanceChanged()
+        }
     }
 
     private fun layoutOptions(): KeyboardContainer.LayoutOptions {
@@ -467,6 +507,8 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
             floatX = settings.floatX,
             floatY = settings.floatY,
             keyFont = settings.keyFont,
+            banglaKeyFont = settings.banglaKeyFont,
+            customFontVersion = settings.customKeyFontVersion,
             split = when (settings.splitKeys) {
                 com.monolith.keyboard.core.settings.SplitKeys.OFF -> false
                 com.monolith.keyboard.core.settings.SplitKeys.LANDSCAPE -> landscape
@@ -548,21 +590,23 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
                 val recents by recentEmoji.collectAsState()
                 val favorites by favoriteEmoji.collectAsState()
                 val stickers by stickerStore.stickers.collectAsState()
-                EmojiPanel(
-                    data = EmojiPanelData(
-                        emoji = emojiData,
-                        canDraw = ::canDraw,
-                        recents = recents,
-                        favorites = favorites,
-                        stickers = stickers,
-                        skinTone = state.emojiSkinTone,
-                        gifsEnabled = settings.giphyApiKey.isNotBlank(),
-                        startTab = state.emojiTab,
-                    ),
-                    query = state.panelQuery,
-                    colors = colors,
-                    actions = emojiActions,
+                val data = EmojiPanelData(
+                    emoji = emojiData,
+                    canDraw = ::canDraw,
+                    recents = recents,
+                    favorites = favorites,
+                    stickers = stickers,
+                    skinTone = state.emojiSkinTone,
+                    gifSource = GifSources.name(settings),
+                    startTab = state.emojiTab,
                 )
+                // While the keys type a search, the panel steps aside for a search bar with live
+                // results above the keys (KeyboardContainer's search section).
+                if (state.search == Panel.EMOJI) {
+                    EmojiSearchBar(data, state.searchQuery, colors, emojiActions)
+                } else {
+                    EmojiPanel(data = data, query = state.panelQuery, colors = colors, actions = emojiActions)
+                }
             }
             Panel.VOICE -> {
                 val voiceState by voice.state.collectAsState()
@@ -627,8 +671,17 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
         }
     }
 
-    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) =
+        traced("Monolith.startInputView") { startInputView(info, restarting) }
+
+    private fun startInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        // A time-of-day theme may have moved on since the keyboard was last shown, or a Chameleon
+        // theme may need another app's colour (rebuilds only if the look changed).
+        if (!restarting) {
+            noteTypingApp(info.packageName)
+            rebuildIfAppearanceChanged()
+        }
         val field = FieldClassifier.classify(info.inputType, info.imeOptions)
         if (field != lastStartedField) {
             lastStartedField = field
@@ -676,7 +729,9 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
     /** A full-screen extract view would hide the app; modern keyboards keep the app visible. */
     override fun onEvaluateFullscreenMode(): Boolean = false
 
-    private fun handleAction(action: KeyAction) {
+    private fun handleAction(action: KeyAction) = traced("Monolith.key") { handleKey(action) }
+
+    private fun handleKey(action: KeyAction) {
         // Typing while dictating in the top bar ends the dictation first (what was heard is kept),
         // so typed and spoken text never interleave. Shift, pages, layouts and cursor moves don't.
         if (inlineVoice && stopsDictation(action)) stopInlineVoice()
@@ -869,15 +924,32 @@ class MonolithImeService : InputMethodService(), LifecycleOwner, SavedStateRegis
             commitImage(stickerStore.contentUri(sticker, authority), sticker.mimeType)
 
         override suspend fun loadGifs(query: String): Result<List<Gif>> = runCatching {
-            val provider = GiphyProvider(settings.giphyApiKey)
+            val provider = GifSources.provider(this@MonolithImeService, settings) ?: throw GifException("GIF search is off.")
+            lastGifQuery = query
             if (query.isBlank()) provider.trending() else provider.search(query)
         }
 
         override suspend fun gifPreview(gif: Gif): Bitmap? = gifCache.preview(gif)
 
+        override suspend fun gifAnimation(gif: Gif): android.graphics.drawable.Drawable? = gifCache.animation(gif)
+
         override suspend fun sendGif(gif: Gif): String? = runCatching {
-            commitImage(gifCache.file(gif, authority), "image/gif")
+            val problem = commitImage(gifCache.file(gif, authority), "image/gif")
+            if (problem == null) {
+                // Kept for the Recent chip, except in private (incognito) fields.
+                if (!controller.state.value.field.isSensitive) recentGifs.add(gif)
+                // Counted as a share (KLIPY tailors results by it) only once it really went into
+                // the app; in the background, so "Sent" doesn't wait for it.
+                val provider = GifSources.provider(this@MonolithImeService, settings)
+                val query = lastGifQuery
+                if (provider != null) kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { provider.shared(gif, query) }
+            }
+            problem
         }.getOrElse { it.message ?: "Couldn't send the GIF." }
+
+        override fun recentGifs(): List<Gif> = recentGifs.all()
+
+        override fun finishSearch() = controller.onKey(KeyAction.EndSearch(keepQuery = true))
 
         override fun openSettings(screen: String) = openApp(screen)
     }
