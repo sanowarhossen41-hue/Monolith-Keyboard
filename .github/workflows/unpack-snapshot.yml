@@ -1,0 +1,38 @@
+# One-shot helper: unpack the full source snapshot zip into the repo root and commit it.
+# Run once from Actions > "Unpack source snapshot" > Run workflow, then it deletes
+# itself and the zip. Used for the initial public release (v0.13.3) because the source
+# tree (421 files, incl. binaries) is too large for the web upload form in one go.
+name: Unpack source snapshot
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Unpack the snapshot into the repo root
+        run: |
+          test -f monolith-keyboard-v0.13.3-source.zip || { echo "snapshot zip not found"; exit 1; }
+          unzip -q monolith-keyboard-v0.13.3-source.zip
+          cp -a monolith-keyboard/. .
+          rm -rf monolith-keyboard monolith-keyboard-v0.13.3-source.zip .github/workflows/unpack-snapshot.yml
+          git status --short | head -n 50
+          echo "files now in tree: $(find . -path ./.git -prune -o -type f -print | wc -l)"
+
+      - name: Commit the unpacked source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Monolith Keyboard 0.13.3 — full source tree"
+            git push
+          fi
